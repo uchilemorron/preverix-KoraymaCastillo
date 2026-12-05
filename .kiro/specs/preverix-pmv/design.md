@@ -679,7 +679,7 @@ Detalles de presentación fijados por los requisitos:
 | Expediente ya existe | `ExpedienteControlador` | Se impide crear un segundo expediente; mensaje y ofrecimiento de editar la ficha existente. Cubre R-09.4. |
 | Cierre total de R00 sin las 9 celdas con evidencia | `ExpedienteRepositorio::cerrarR00()` | Rechazo del cierre total; se ofrece el cierre parcial con vacíos declarados. Cubre R-10.2. |
 | Transición de estado de acción no permitida | `AccionRepositorio::actualizarEstado()` | Rechazo con mensaje que indica la transición inválida. Cubre R-21.3. |
-| Cuarta fuente oficial en una celda y revisión | `EvidenciasControlador` | Rechazo con mensaje que indica el límite de tres. Cubre R-18.2. |
+| Cuarta fuente oficial en una celda y revisión | `AuditoriaControlador` | Rechazo con mensaje que indica el límite de tres. Cubre R-18.2. |
 
 ## Testing Strategy
 
