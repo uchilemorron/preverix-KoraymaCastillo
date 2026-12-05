@@ -1,0 +1,22 @@
+# Secretos: claves de Gemini, credenciales de MySQL y URL de webhooks
+.env
+.env.*
+!.env.example
+
+# Dependencias
+/vendor/
+mcp/.venv/
+__pycache__/
+*.pyc
+
+# Archivos generados
+storage/reportes/*.pdf
+.phpunit.result.cache
+*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
