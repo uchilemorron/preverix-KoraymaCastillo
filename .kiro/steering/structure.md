@@ -72,8 +72,8 @@ Estos nombres se usan igual en requirements.md, design.md, tasks.md, los ADR y v
 | `organizacion` | Cliente objetivo | `razon_social`, `nombre_comercial`, `dominio_oficial` |
 | `organizacion_alias` | Alias en español e inglés | `organizacion_id`, `alias`, `idioma` (`es`, `en`) |
 | `sede` | Sede de la organización (Regla 2) | `organizacion_id`, `nombre`, `tipo` (`corporativo`, `operaciones`) |
-| `expediente` | Ficha del caso | `organizacion_id`, `oferta`, `ruta`, `objetivo`, `profundidad`, `modo`, `formato_reporte`, `estado_r00` |
-| `cargo` | Puesto documentado | `titulo_original`, `idioma_titulo`, `titulo_traducido`, `familia_funcional`, `nivel`, `sede_id` (NULL) |
+| `expediente` | Ficha del caso | `organizacion_id`, `sector`, `oferta`, `relacion_actual`, `ruta`, `objetivo`, `profundidad`, `modo`, `formato_reporte`, `estado_r00` |
+| `cargo` | Puesto documentado | `organizacion_id`, `titulo_original`, `idioma_titulo`, `titulo_traducido`, `familia_funcional`, `nivel`, `area`, `sede_id` (NULL) |
 | `persona` | Profesional (simulado salvo que la organización publique su nombre en fuente oficial) | `codigo`, `nombre`, `es_simulada`, `fuente_nombre_id` (NULL) |
 | `vinculo` | Persona + organización + cargo | `persona_id`, `organizacion_id`, `cargo_id` (NULL), `fecha_inicio` (NULL), `fecha_fin` (NULL) |
 | `fuente` | Origen de un dato | `tipo` (`enlace`, `documento`, `atestacion_usuario`), `referencia`, `autor`, `seccion`, `es_oficial_cliente`, `fuente_origen_id`, `fecha_consulta` (NOT NULL), `fecha_dato` (NULL), `texto_fuente` |
@@ -82,9 +82,9 @@ Estos nombres se usan igual en requirements.md, design.md, tasks.md, los ADR y v
 | `registro_rechazo` | Intentos de guardado rechazados | `entidad`, `motivo`, `datos_intentados`, `origen` |
 | `extraccion` | Ejecuciones del extractor | `fuente_id`, `estado`, `respuesta_json`, `error`, `intentos` |
 | `celda_matriz` | Familia × nivel | `familia_funcional`, `nivel`, `aplica`, `prioridad`, `orden_critico`, `estado_investigacion` |
-| `busqueda_celda` | Búsquedas hechas en una celda | `celda_matriz_id`, `consulta`, `idioma`, `fecha`, `resultado` |
+| `busqueda_celda` | Búsquedas hechas en una celda | `celda_matriz_id`, `consulta`, `idioma`, `fecha`, `resultado`, `revision`, `fuentes_oficiales` (máximo 3 en la primera revisión) |
 | `auditoria` y `vacio` | Ejecuciones del auditor y vacíos detectados | `limitaciones`; `celda_matriz_id`, `motivo`, `tarea_correctiva` |
-| `accion` | Paso del plan R01 | `paso`, `cargo_id`, `canal`, `objetivo`, `responsable`, `fecha_prevista`, `estado`, `pertinencia`, `confianza`, `es_sugerida` |
+| `accion` | Paso del plan R01 | `paso`, `cargo_id` (NULL si el paso es solo un canal), `canal` (texto: canal oficial documentado), `objetivo`, `responsable`, `fecha_prevista`, `estado`, `pertinencia`, `confianza`, `es_sugerida`, `resultado` |
 | `accion_evidencia` | Afirmaciones que respaldan una acción | `accion_id`, `afirmacion_id` |
 
 La autoridad de compra no es una columna: se registra como afirmación con `atributo = 'autoridad_compra'` y su fuente (Reglas 2 y 5).

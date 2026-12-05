@@ -31,6 +31,7 @@ El stack está fijado por el reto (Documento 2, sección 3.1). No se proponen te
 - Arquitectura MVC simple escrita a mano en PHP: controladores, repositorios, servicios y vistas. Sin framework.
 - Toda escritura en la base de datos pasa por la aplicación PHP. n8n y el servidor MCP no escriben directamente en MySQL.
 - El servidor MCP se conecta con un usuario MySQL `preverix_lector` que solo tiene permiso `SELECT`.
+- El agente estratega se ejecuta en el flujo de n8n y lee los datos con el cliente MCP de n8n. La aplicación PHP no se conecta al servidor MCP.
 - Las llamadas a Gemini se hacen desde n8n. La aplicación PHP invoca los flujos de n8n mediante webhooks y recibe el JSON de vuelta.
 - Toda respuesta de Gemini se valida contra su esquema JSON antes de usarse. Si no valida, se registra el error y se ofrece reintento manual.
 - Los secretos (clave de Gemini, credenciales de MySQL, URL de webhooks) van en un archivo `.env` que nunca se sube al repositorio. Se versiona solo `.env.example` sin valores reales.
@@ -55,7 +56,7 @@ Solo estas dos. No se agregan otras sin decisión registrada en un ADR.
 | Paquete | Uso | Tipo |
 |---|---|---|
 | `dompdf/dompdf` | Exportar a PDF el plan R01 y el expediente (componente Agente estratega) | `require` |
-| `phpunit/phpunit` | Pruebas unitarias de validadores y repositorios (INV-1 a INV-8) | `require-dev` |
+| `phpunit/phpunit` | Pruebas unitarias, de base de datos y de propiedades de validadores y repositorios (INV-1 a INV-8). Las pruebas de propiedades usan generadores propios con PHPUnit, sin bibliotecas adicionales. | `require-dev` |
 
 ## Dependencias de Python permitidas (servidor MCP)
 

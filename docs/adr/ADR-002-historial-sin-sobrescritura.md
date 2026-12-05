@@ -3,7 +3,7 @@
 - Estado: Aceptada
 - Fecha: 2026-12-05
 - Autora: Castillo Canales Korayma Anais
-- Requisitos relacionados: R-06, R-14
+- Requisitos relacionados: R-06.4, R-14, R-15.4
 - Invariantes relacionados: INV-5, INV-6
 
 ## Contexto
@@ -55,7 +55,7 @@ Negativas o costos:
 
 - La tabla crece con cada corrección; para un solo expediente el volumen es pequeño y aceptable.
 - Las consultas deben recordar usar la vista y no la tabla, o filtrar por `es_historico = 0`.
-- Corregir un error de tipeo también crea una versión nueva: es intencional, pero agrega filas.
+- Corregir un error de tipeo también crea una versión nueva: es intencional, pero agrega filas. Lo mismo ocurre al cambiar la vigencia de un dato (R-06.4) y al resolver un conflicto de títulos (R-15.4): en ese caso las afirmaciones en conflicto de otros linajes también pasan a `es_historico = 1`, lo único que el trigger permite.
 - La marca de histórico de versión (`es_historico`) es distinta del estado de vigencia `historico` (dato cierto en el pasado). La interfaz debe explicar la diferencia.
 
 ## Verificación
