@@ -34,7 +34,8 @@ El stack está fijado por el reto (Documento 2, sección 3.1). No se proponen te
 - El agente estratega se ejecuta en el flujo de n8n y lee los datos con el cliente MCP de n8n. La aplicación PHP no se conecta al servidor MCP.
 - Las llamadas a Gemini se hacen desde n8n. La aplicación PHP invoca los flujos de n8n mediante webhooks y recibe el JSON de vuelta.
 - Toda respuesta de Gemini se valida contra su esquema JSON antes de usarse. Si no valida, se registra el error y se ofrece reintento manual.
-- Los secretos (clave de Gemini, credenciales de MySQL, URL de webhooks) van en un archivo `.env` que nunca se sube al repositorio. Se versiona solo `.env.example` sin valores reales.
+- PHP lee las credenciales de MySQL desde `app/config.php`, excluido por `.gitignore`. Solo se versiona `app/config.example.php`, sin valores reales. `config/Conexion.php` abre PDO y ejecuta `SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'`. `database/schema.sql` y `database/seed.sql` fijan el mismo modo al inicio (E2, E7).
+- `.env` queda para n8n y el servidor MCP de días posteriores. Su plantilla `.env.example` se versiona sin valores reales.
 - Codificación UTF-8 (`utf8mb4` en MySQL) para conservar tildes y títulos originales en inglés.
 - Fechas en formato ISO 8601 (`AAAA-MM-DD`).
 

@@ -48,7 +48,7 @@ Positivas:
 
 - Ninguna corrección destruye información: se conserva qué se sabía, con qué fuente y cuándo.
 - La base de datos impide sobrescribir aunque alguien ejecute un `UPDATE` manual.
-- El índice único sobre `linaje_vigente` garantiza una sola versión vigente por dato.
+- El índice único sobre `linaje_vigente` garantiza como máximo una versión vigente por linaje. La transacción de `AfirmacionRepositorio::corregir()` garantiza que quede una al terminar cada corrección (E9).
 - Los consumidores (directorio, auditor, MCP) solo ven datos vigentes porque leen de `v_afirmacion_vigente`.
 
 Negativas o costos:

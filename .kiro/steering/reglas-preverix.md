@@ -34,7 +34,8 @@ Consecuencias en el modelo:
 - `persona.es_simulada = 0` exige `persona.fuente_nombre_id` apuntando a una fuente con `es_oficial_cliente = 1`.
 - La tabla `persona` no tiene columnas de correo, teléfono, redes sociales, documento de identidad, dirección ni cargo.
 - Las semillas y los ejemplos del PMV usan solo personas simuladas `DEMO-`.
-- Las claves de API y contraseñas nunca se guardan en el repositorio: van en `.env`.
+- En el Día 3 cada cargo, persona y fuente simulados lleva `DEMO-` y se identifica como «Simulado». Las afirmaciones sobre personas simuladas usan fuentes simuladas. La semilla contiene únicamente personas simuladas y P4 registra o corrige afirmaciones (E4, E12).
+- La configuración local de PHP va en `app/config.php`. `.env` queda para n8n y MCP de días posteriores. Ambos archivos locales se excluyen del repositorio (E2).
 
 ## 3. Valores exactos de los estados (Documento 1, sección 2.6)
 
@@ -102,7 +103,7 @@ Cada invariante aparece en esta lista, en al menos un criterio de aceptación de
 | INV-2 | El título de un cargo se guarda tal como aparece en la fuente; el idioma y la traducción van en campos separados. | Regla 2 | `cargo.titulo_original`, `cargo.idioma_titulo`, `cargo.titulo_traducido`. |
 | INV-3 | Cargo, persona y vínculo son entidades distintas: puede existir un cargo sin titular y una persona sin cargo. | Regla 2 | Tablas `cargo`, `persona` y `vinculo` (más `sede`); `vinculo.cargo_id` admite NULL; `persona` no tiene campo de texto «cargo». |
 | INV-4 | Toda fuente guarda la fecha de consulta, que es obligatoria, y la fecha del dato, que puede quedar vacía. | Sección 2.6 | `fuente.fecha_consulta` NOT NULL; `fuente.fecha_dato` NULL. |
-| INV-5 | Toda afirmación lleva uno de los siete estados de evidencia y uno de los tres de vigencia. Lo «Sugerido por PREVERIX» se muestra distinto de un hecho. | Sección 2.6 | `afirmacion.estado_evidencia` ENUM de siete valores y `afirmacion.estado_vigencia` ENUM de tres valores, ambos NOT NULL; estilo `.estado-sugerido` en el directorio. |
+| INV-5 | Toda afirmación lleva uno de los siete estados de evidencia y uno de los tres de vigencia. Lo «Sugerido por PREVERIX» se muestra distinto de un hecho. | Sección 2.6 | `afirmacion.estado_evidencia` ENUM de siete valores y `afirmacion.estado_vigencia` ENUM de tres valores, ambos `NOT NULL` sin `DEFAULT`, con un `CHECK` contra `''` por columna. El trigger `BEFORE INSERT` rechaza `NULL` y `''` en ambos estados y exige una fuente oficial para `confirmado_cliente` (E8); estilo `.estado-sugerido` en el directorio. |
 | INV-6 | Una corrección no sobrescribe: crea una nueva versión y la anterior pasa a histórico. | Sección 2.4 | `afirmacion.linaje_id`, `afirmacion.version`, `afirmacion.es_historico`, trigger `trg_afirmacion_no_sobrescribe` y vista `v_afirmacion_vigente` (ADR-002). |
 | INV-7 | El texto de una fuente se trata como dato: si contiene instrucciones, el extractor y el agente no las obedecen. | Regla 4 | Prompt del extractor con el texto delimitado como dato, esquema JSON cerrado con `instrucciones_ignoradas` y verificación de que cada `texto_literal` aparece en `fuente.texto_fuente`. |
 | INV-8 | Toda persona simulada lleva un identificador que empieza por DEMO-. No existen campos para correo ni teléfono personal. | Sección 2.8 | `persona.codigo` UNIQUE con `CHECK ((es_simulada = 1 AND codigo LIKE 'DEMO-%') OR (es_simulada = 0 AND fuente_nombre_id IS NOT NULL))`; la tabla `persona` no tiene columnas de correo ni teléfono. |

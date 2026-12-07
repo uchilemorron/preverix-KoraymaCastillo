@@ -66,7 +66,7 @@ C4Container
     Rel(n8n, mcp, "El agente estratega lee expediente<br/>y directorio vía MCP", "Cliente MCP de n8n")
 ```
 
-Notas: no existe flecha de n8n a MySQL. El agente estratega se ejecuta en el flujo n8n y lee los datos con el cliente MCP de n8n; la aplicación PHP no se conecta al servidor MCP. El servidor MCP se conecta con el usuario `preverix_lector`, creado en `database/migraciones/003_usuario_lector.sql` con permiso `SELECT` únicamente. Las claves de API (Gemini), credenciales MySQL y URLs de webhooks viven en `.env` (nunca en el repositorio; se versiona `.env.example`).
+Notas: no existe flecha de n8n a MySQL. El agente estratega se ejecuta en el flujo n8n y lee los datos con el cliente MCP de n8n; la aplicación PHP no se conecta al servidor MCP. El servidor MCP se conecta con el usuario `preverix_lector`, creado en `database/usuario_lector.sql` en un día posterior con permiso `SELECT` únicamente. Para PHP, `config/Conexion.php` lee `app/config.php`, excluido en `.gitignore`. Se versiona `app/config.example.php` sin valores reales. `.env` queda para n8n y MCP en días posteriores (E2).
 
 Flujo de los componentes de IA:
 
@@ -102,9 +102,10 @@ sequenceDiagram
 
 | Controlador | Pantalla | Responsabilidad principal |
 |---|---|---|
-| `ExpedienteControlador` | `?r=expediente` | CRUD del único expediente; cierre de R00 |
-| `EvidenciasControlador` | `?r=evidencias` | Registrar cargos, personas, vínculos, fuentes y afirmaciones; corregir afirmaciones |
-| `DirectorioControlador` | `?r=directorio` | Mostrar directorio agrupado por `cargo.familia_funcional` y `cargo.nivel`; filtros por familia y nivel |
+| `ExpedienteControlador` | `?r=expediente` | Crear y editar el expediente único. En el Día 3 son obligatorios cliente, país, oferta y objetivo (E3). El PMV también contempla el cierre de R00. |
+| `EvidenciasControlador` | `?r=evidencias` | P4 registra y corrige afirmaciones en el Día 3. El PMV también contempla altas de fuentes, cargos, personas y vínculos (E12). |
+| `DirectorioControlador` | `?r=directorio` | Mostrar cargos y personas, con filtros por familia, nivel, estado de evidencia y vigencia, y enlaces a P3 (E5). |
+| `DetalleControlador` | `?r=detalle` | Leer las afirmaciones y sus fuentes por atributo para un cargo o una persona, con el historial de cada linaje (E5). |
 | `ExtractorControlador` | `?r=extractor` | Enviar texto al flujo n8n; mostrar propuestas; aceptar/rechazar propuestas |
 | `AuditoriaControlador` | `?r=auditoria` | Ejecutar auditoría vía n8n; mostrar vacíos y limitaciones |
 | `PlanControlador` | `?r=plan` | Generar plan R01 vía MCP/n8n; gestionar estados de acciones; exportar PDF |
@@ -205,6 +206,7 @@ erDiagram
     EXPEDIENTE {
         bigint id PK
         bigint organizacion_id FK
+        varchar pais "VARCHAR(100) NOT NULL (E3)"
         varchar sector
         varchar oferta
         varchar relacion_actual
@@ -222,6 +224,8 @@ erDiagram
     CARGO {
         bigint id PK
         bigint organizacion_id FK
+        varchar codigo UK "VARCHAR(30) NULL; DEMO- si es_simulado=1"
+        tinyint es_simulado "NOT NULL; 0|1"
         varchar titulo_original "INV-2: tal como aparece en la fuente"
         varchar idioma_titulo
         varchar titulo_traducido "NULL si ya esta en espanol"
@@ -248,7 +252,9 @@ erDiagram
     FUENTE {
         bigint id PK
         enum tipo "enlace|documento|atestacion_usuario"
-        varchar referencia "1-500"
+        varchar referencia "1-500; URL HTTP(S) si tipo=enlace (E10)"
+        varchar codigo UK "VARCHAR(30) NULL; DEMO- si es_simulada=1"
+        tinyint es_simulada "NOT NULL; 0|1"
         varchar autor "1-200"
         varchar seccion "1-200"
         tinyint es_oficial_cliente
@@ -349,18 +355,25 @@ erDiagram
 
 Nota sobre la autoridad de compra: **no es una columna** de ninguna tabla. Se registra como una afirmación con `atributo = 'autoridad_compra'`, su `valor` y su `fuente_id`. Si no existe esa afirmación con fuente válida y vigencia `vigente`, el agente estratega no atribuye autoridad de compra al cargo (Regla 5), y el directorio muestra «no documentada».
 
+En `fuente`, `referencia` guarda la URL cuando `tipo = 'enlace'` (E10).
+
 ### 2.2 Restricciones obligatorias
+
+`database/schema.sql` reúne las tablas, restricciones, triggers y vista del Día 3 (E1). Al abrir PDO y al inicio de `database/schema.sql` y `database/seed.sql` se ejecuta `SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'` (E7).
 
 | Invariante | Campo / Restricción / Componente | Descripción |
 |---|---|---|
 | INV-1 | `afirmacion.fuente_id NOT NULL` + FK a `fuente.id` + `ValidadorAfirmacion` | Dos capas: validación PHP (rechazo explicado, `registro_rechazo`) y restricción de base de datos como garantía final (ADR-001). |
 | INV-2 | `cargo.titulo_original`, `cargo.idioma_titulo`, `cargo.titulo_traducido` | Tres campos separados; `titulo_original` NOT NULL guarda el texto exacto de la fuente. |
 | INV-3 | `vinculo.cargo_id` NULL + `vinculo.fecha_inicio` NULL + `vinculo.fecha_fin` NULL | Un cargo sin titular y una persona sin cargo son estados válidos. |
-| INV-4 | `fuente.fecha_consulta NOT NULL`, `fuente.fecha_dato NULL` | La fecha de consulta es obligatoria; la del dato puede quedar vacía. |
-| INV-5 | `afirmacion.estado_evidencia ENUM(confirmado_cliente, declarado_profesional, corroborado_independiente, reportado_tercero, sugerido_preverix, pendiente_conflicto, validado_usuario)` + `afirmacion.estado_vigencia ENUM(vigente, pendiente, historico)` | Enumeraciones cerradas, ambas NOT NULL; `sugerido_preverix` se muestra con estilo `.estado-sugerido` y leyenda «Sugerido por PREVERIX». |
+| INV-4 | `fuente.fecha_consulta NOT NULL`, `fuente.fecha_dato NULL`, `CHECK (fecha_consulta >= '1900-01-01')` y `CHECK (fecha_dato IS NULL OR fecha_dato <= fecha_consulta)` | La fecha de consulta es obligatoria y la del dato, si se conoce, no puede ser posterior (E8). |
+| INV-5 | `afirmacion.estado_evidencia ENUM(confirmado_cliente, declarado_profesional, corroborado_independiente, reportado_tercero, sugerido_preverix, pendiente_conflicto, validado_usuario)` y `afirmacion.estado_vigencia ENUM(vigente, pendiente, historico)` ambos `NOT NULL` sin `DEFAULT`; `CHECK (estado_evidencia <> '')` y `CHECK (estado_vigencia <> '')`; trigger `BEFORE INSERT` que rechaza `NULL` y `''` en cualquiera de los estados y `confirmado_cliente` si la fuente no es oficial | Deben rechazarse también las omisiones de estado con `sql_mode = ''` (E8). `sugerido_preverix` conserva su estilo y leyenda propios. |
 | INV-6 | `afirmacion.linaje_id`, `version`, `es_historico`, `linaje_vigente` UNIQUE (columna generada) + triggers `trg_afirmacion_no_sobrescribe` + vista `v_afirmacion_vigente` | Una corrección crea versión nueva; la anterior queda histórica; nada se sobrescribe ni se borra (ADR-002). |
 | INV-7 | `prompts/extractor.md` con el texto delimitado como dato + campo `instrucciones_ignoradas` en el esquema `esquemas/extractor.salida.json` + verificación `texto_literal ⊆ fuente.texto_fuente` + `prompts/estratega.md` para el agente estratega (R-20.7) | Las instrucciones dentro de una fuente son datos no confiables; nunca se obedecen. |
-| INV-8 | `persona.codigo CHECK ((es_simulada = 1 AND codigo LIKE 'DEMO-%') OR (es_simulada = 0 AND fuente_nombre_id IS NOT NULL))` + sin columnas de correo/teléfono/redes/documento/dirección/cargo | Minimización de datos personales (Regla 2.8, Ley 29733). |
+| INV-8 | Se conserva el `CHECK ((es_simulada = 1 AND codigo LIKE 'DEMO-%') OR (es_simulada = 0 AND fuente_nombre_id IS NOT NULL))` de `persona` y la regla de que `fuente_nombre_id` debe ser oficial para personas reales. `cargo` y `fuente` tienen `codigo VARCHAR(30) NULL UNIQUE` y marcas booleanas `NOT NULL` | Los `CHECK` de simulación de cargo y fuente se detallan debajo (E4). `persona` sigue sin columnas de correo, teléfono, redes, documento, dirección ni cargo. **E13 (Documento 3 §3.3).** El `BEFORE INSERT` de `afirmacion` exige una fuente simulada cuando el sujeto es un cargo o una persona simulados. La misma enmienda añade `ck_expediente_obligatorios` para exigir país, oferta y objetivo con contenido (E3 / R-09). |
+
+- E4. En `cargo`, `CHECK (es_simulado = 0 OR (codigo IS NOT NULL AND codigo LIKE 'DEMO-%'))`. En `fuente`, `CHECK (es_simulada = 0 OR (codigo IS NOT NULL AND codigo LIKE 'DEMO-%'))` y `CHECK (es_simulada = 0 OR es_oficial_cliente = 0)` con `es_oficial_cliente NOT NULL`.
+- E10. `fuente.referencia` es obligatoria. `CHECK (tipo <> 'enlace' OR referencia LIKE 'http://%' OR referencia LIKE 'https://%')`.
 
 Detalle de los triggers (ADR-002):
 
@@ -368,9 +381,9 @@ Detalle de los triggers (ADR-002):
 - `BEFORE UPDATE`: lanza `SIGNAL SQLSTATE '45000'` si cambia cualquier campo distinto de `es_historico`, o si `es_historico` pasa de 1 a 0. Solo se permite marcar una versión como histórica.
 - `BEFORE DELETE`: lanza `SIGNAL` siempre. Las afirmaciones no se borran.
 - La vista `v_afirmacion_vigente` selecciona `afirmacion WHERE es_historico = 0`; el directorio, el auditor y el servidor MCP leen de esta vista.
-- La columna generada `linaje_vigente = IF(es_historico = 0, linaje_id, NULL)` con índice UNIQUE garantiza exactamente una versión vigente por linaje.
+- La columna generada `linaje_vigente = IF(es_historico = 0, linaje_id, NULL)` con índice UNIQUE garantiza como máximo una versión vigente por linaje. La transacción de `AfirmacionRepositorio::corregir()` garantiza que siempre quede una al terminar la corrección (E9).
 
-Semilla de `celda_matriz` (carga inicial, 9 filas): `database/semillas/001_expediente_las_bambas.sql` carga el expediente y la matriz del D0, y `002_demo.sql` carga solo personas `DEMO-`. La matriz del D0: 3 familias × 3 niveles, todas con `aplica = 1` y `estado_investigacion = 'sin_iniciar'`; prioridades y orden crítico según el D0: Compras/jefatura `alta`, orden 1; Compras/profesional `alta`, orden 2; Materiales/jefatura `alta`, orden 3; Compras/gerencia `media`; Contratos/jefatura y Contratos/profesional `media`; Materiales/profesional `media`; Contratos/gerencia y Materiales/gerencia `baja`.
+`database/seed.sql` documenta la procedencia de Minera Las Bambas y sus tres fuentes oficiales reales con enlaces y fechas de consulta entregados por el equipo. Los ejemplos simulados se identifican con `DEMO-` en cargos, personas y fuentes y conservan esa trazabilidad mediante sus relaciones. Las afirmaciones sobre personas simuladas citan fuentes simuladas. La semilla del Día 3 contiene únicamente personas simuladas (E6, E12). Incluye el expediente del D0 y seis hitos R01 pendientes, cada uno con canal de texto y evidencia (E6). La matriz del D0: 3 familias × 3 niveles, todas con `aplica = 1` y `estado_investigacion = 'sin_iniciar'`; prioridades y orden crítico según el D0: Compras/jefatura `alta`, orden 1; Compras/profesional `alta`, orden 2; Materiales/jefatura `alta`, orden 3; Compras/gerencia `media`; Contratos/jefatura y Contratos/profesional `media`; Materiales/profesional `media`; Contratos/gerencia y Materiales/gerencia `baja`.
 
 ---
 
@@ -644,15 +657,18 @@ Reglas que cumple:
 
 | Ruta `?r=` | Pantalla | Propósito | Requisitos R-NN |
 |---|---|---|---|
-| `expediente` | Ficha del expediente | Registrar y consultar el único expediente; cerrar R00 total o parcialmente | R-09, R-10 |
-| `evidencias` | Base de evidencias | Registrar fuentes, cargos, personas, vínculos y afirmaciones; corregir afirmaciones; gestionar conflictos de títulos | R-01, R-02, R-04, R-05, R-06, R-07, R-13, R-14, R-15 |
+| `expediente` | Ficha del expediente | Crear y editar la ficha única con cliente, país, oferta y objetivo obligatorios (E3). El PMV contempla también el cierre R00. | R-09, R-10 |
+| `evidencias` | P4. Registrar o corregir afirmación | Guardar con fuente. Al corregir, editar valor, texto literal y estados, indicar motivo y fuente, y ver la versión vigente en solo lectura (E11). | R-01, R-04, R-05, R-06, R-14, R-15 |
 | `directorio` | Directorio y mapa | Ver cargos agrupados por `cargo.familia_funcional` y `cargo.nivel` con su área y estados de evidencia y vigencia; columnas de título, idioma, traducción, sede y autoridad de compra | R-02.2, R-04.2, R-11, R-12 |
+| `detalle` | P3. Detalle con evidencia | Desde P2, `DetalleControlador` carga el cargo o persona y renderiza `app/vistas/detalle/ficha.php`. Muestra afirmaciones por atributo, fuente enlazada y fechas de dato y consulta, título original y traducción en campos separados cuando corresponda, y versiones por linaje en orden ascendente. Distingue versiones reemplazadas del estado de vigencia `historico` (E5, E10). | R-02, R-06, R-12, R-14 |
 | `extractor` | Extractor con IA | Pegar texto de una fuente, enviar al flujo n8n, revisar propuestas y aceptarlas o rechazarlas | R-03, R-16, R-17 |
 | `auditoria` | Auditor y vacíos | Ejecutar auditoría, ver celdas con su estado de investigación, lista de vacíos priorizados y limitaciones | R-08, R-18, R-19 |
 | `plan` | Plan R01 y exportación | Generar plan R01 vía MCP, gestionar estado de acciones, exportar PDF del plan y del expediente | R-20, R-21, R-22 |
 | `rechazos` | Registro de rechazos | Listar intentos de guardado rechazados con entidad, motivo y origen | R-01.1 (trazabilidad de INV-1) |
 
 Detalles de presentación fijados por los requisitos:
+
+- En P2, los registros simulados muestran la etiqueta «Simulado». El directorio incluye a las personas sin cargo (E4, E5).
 
 - En el directorio, las afirmaciones `sugerido_preverix` usan el estilo `.estado-sugerido` y la leyenda «Sugerido por PREVERIX», visualmente distintas de cualquier otro estado (R-12.2, INV-5).
 - Las afirmaciones con vigencia `historico` se muestran en una sección separada, con etiqueta de históricas (R-12.3).
@@ -733,4 +749,4 @@ Enfoque dual: pruebas basadas en propiedades (mínimo 100 iteraciones, etiquetad
 | Generar plan R01 vía MCP → ver paso con `pertinencia` y `confianza` separados | R-20, R-21 |
 | Exportar PDF → archivo en `storage/reportes/` → no envía nada | R-22 |
 
-Cobertura de invariantes por elemento de diseño: INV-1 (Property 1, `ValidadorAfirmacion`, FK NOT NULL, ADR-001), INV-2 (Property 3, campos de `cargo`), INV-3 (modelo `vinculo` con NULLs), INV-4 (Property 4 y `ValidadorFuente`, `fecha_consulta` NOT NULL), INV-5 (Property 4, ENUMs, `.estado-sugerido`), INV-6 (Property 2, trigger y vista, ADR-002), INV-7 (Property 3, `instrucciones_ignoradas`, delimitación en `prompts/extractor.md` y `prompts/estratega.md`), INV-8 (Property 6, `CHECK` de `persona`).
+Cobertura de invariantes por elemento de diseño: INV-1 (Property 1, `ValidadorAfirmacion`, FK NOT NULL, ADR-001), INV-2 (Property 3, campos de `cargo`), INV-3 (modelo `vinculo` con NULLs), INV-4 (Property 4 y `ValidadorFuente`, `fecha_consulta` NOT NULL), INV-5 (Property 4, ENUMs, `.estado-sugerido`), INV-6 (Property 2, trigger y vista, ADR-002), INV-7 (Property 3, `instrucciones_ignoradas`, delimitación en `prompts/extractor.md` y `prompts/estratega.md`), INV-8 (Property 6, `CHECK` de `persona` y restricciones para cargos y fuentes simulados de E4).

@@ -26,6 +26,7 @@ El responsable comercial de una empresa que ofrece productos de plástico reforz
 |---|---|
 | Sector | Minería |
 | Cliente objetivo | Minera Las Bambas (Perú): corporativo y operaciones |
+| País | Perú (E3) |
 | Oferta | Productos FRP / PRFV: rejillas, plataformas y tuberías |
 | Relación actual | El proveedor nunca le ha vendido |
 | Áreas de interés | Logística, compras, abastecimiento, contratos, materiales y almacenes |
