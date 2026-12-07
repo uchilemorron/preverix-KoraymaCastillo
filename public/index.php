@@ -40,9 +40,29 @@ if ($metodo === 'POST' && !validarCsrf($_POST['csrf'] ?? null)) {
     return;
 }
 
+if ($ruta === 'expediente' && in_array($metodo, ['GET', 'HEAD', 'POST'], true)) {
+    require $raiz . '/config/Conexion.php';
+    require $raiz . '/app/repositorios/ExpedienteRepositorio.php';
+    require $raiz . '/app/repositorios/CeldaMatrizRepositorio.php';
+    require $raiz . '/app/controladores/ExpedienteControlador.php';
+
+    try {
+        $pdo = Conexion::abrir();
+        $controlador = new ExpedienteControlador(new ExpedienteRepositorio($pdo), new CeldaMatrizRepositorio($pdo));
+        $controlador->atender($datos, $metodo === 'POST' ? $_POST : null);
+    } catch (RuntimeException $excepcion) {
+        http_response_code(503);
+        render('aviso', $datos + [
+            'titulo' => 'Expediente no disponible',
+            'descripcion' => 'Comprueba la conexión a MySQL y que el esquema de PREVERIX esté importado.',
+        ]);
+    }
+    return;
+}
+
 if ($metodo !== 'GET' && $metodo !== 'HEAD') {
     http_response_code(405);
-    header('Allow: GET, HEAD');
+    header($ruta === 'expediente' ? 'Allow: GET, HEAD, POST' : 'Allow: GET, HEAD');
     render('aviso', $datos + ['titulo' => 'Método no permitido', 'descripcion' => 'Esta ruta aún no admite envíos.']);
     return;
 }
