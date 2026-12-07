@@ -308,6 +308,42 @@ textarea { min-height: 6rem; resize: vertical; }
 .matriz-expediente dl { margin: 0; }
 .matriz-expediente dl div + div { margin-top: .35rem; }
 
+.directorio-bloque, .directorio-familia { margin-bottom: 1.25rem; }
+.directorio-bloque h2 { margin-top: 0; }
+.directorio-familia > h3 { margin: 0 0 .65rem; }
+.directorio-leyenda { margin: 0 0 1.25rem; color: var(--texto-secundario); }
+.directorio-leyenda strong { color: var(--texto); }
+.directorio-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-bottom: 1rem; }
+.directorio-acciones-final { margin: 1rem 0 0; }
+.boton-secundario { background: var(--superficie); color: var(--principal); border-color: var(--borde); }
+.boton-secundario:hover { background: #eaf0ff; }
+.directorio-aviso { background: var(--ambar-fondo); color: var(--ambar-texto); }
+.directorio-filtro { border: 1px solid var(--borde); border-radius: .5rem; padding: .6rem .75rem; }
+.directorio-filtro summary { cursor: pointer; font-weight: 650; }
+.directorio-filtro fieldset { display: grid; gap: .35rem; margin: .65rem 0 0; padding: 0; border: 0; }
+.directorio-filtro label { display: flex; align-items: baseline; gap: .4rem; }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.directorio-cuadricula, .directorio-personas { display: grid; align-items: start; gap: 1rem; }
+.directorio-cuadricula { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.directorio-personas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.directorio-celda h4 { margin: 0 0 .8rem; color: var(--texto-secundario); font-size: .875rem; }
+.directorio-registro + .directorio-registro:not(.tarjeta) { margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid var(--borde); }
+.directorio-registro h3, .directorio-registro h5 { margin: 0; font-size: 1.0625rem; }
+.directorio-registro h5 .pildora { margin-left: .2rem; }
+.directorio-secundario { margin: .35rem 0 0; color: var(--texto-secundario); }
+.directorio-registro, .directorio-afirmaciones { overflow-wrap: anywhere; }
+.directorio-metadatos { display: grid; gap: .45rem; margin-block: .85rem 0; }
+.directorio-metadatos dt, .directorio-atributo { font-weight: 650; }
+.directorio-metadatos dt { color: var(--texto-secundario); font-size: .8125rem; }
+.directorio-metadatos dd { min-height: 1.5em; margin-inline-start: 0; }
+.directorio-afirmaciones { margin: .85rem 0 0; padding: 0; list-style: none; }
+.directorio-afirmaciones li { padding-top: .65rem; border-top: 1px solid var(--borde); }
+.directorio-afirmaciones li + li { margin-top: .65rem; }
+.directorio-afirmaciones p { margin: .15rem 0 .4rem; }
+.directorio-estados { display: flex; flex-wrap: wrap; gap: .25rem; }
+.directorio-afirmaciones .directorio-fuente { margin: .35rem 0 0; color: var(--texto-secundario); font-size: .8125rem; }
+
 @media (width < 900px) {
     :root { --alto-cabecera: 8.5rem; }
 
@@ -328,7 +364,7 @@ textarea { min-height: 6rem; resize: vertical; }
     }
 
     .pestanas a { padding: .4rem .3rem; white-space: normal; }
-    .resumen, .formulario-columnas, .ficha-meta { grid-template-columns: minmax(0, 1fr); }
+    .resumen, .formulario-columnas, .ficha-meta, .directorio-cuadricula, .directorio-personas { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (width < 350px) {
