@@ -347,6 +347,61 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Borrado de afirmaciones no permitido';
 END$$
 
+-- INV-5 / R-04: una fuente utilizada conserva sus indicadores de procedencia.
+CREATE TRIGGER trg_fuente_protege_procedencia
+BEFORE UPDATE ON fuente
+FOR EACH ROW
+BEGIN
+    IF (NOT (NEW.es_oficial_cliente <=> OLD.es_oficial_cliente)
+        OR NOT (NEW.es_simulada <=> OLD.es_simulada))
+       AND (EXISTS (SELECT 1 FROM afirmacion WHERE fuente_id = OLD.id)
+            OR EXISTS (SELECT 1 FROM afirmacion_respaldo WHERE fuente_id = OLD.id)) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'No se puede cambiar la procedencia de una fuente con afirmaciones';
+    END IF;
+END$$
+
+-- INV-8 / Documento 3 §3.3: exigir una fuente oficial real para registrar una persona real.
+CREATE TRIGGER trg_persona_valida_procedencia_ins
+BEFORE INSERT ON persona
+FOR EACH ROW
+BEGIN
+    IF NEW.es_simulada = 0 AND NOT EXISTS (
+        SELECT 1 FROM fuente
+        WHERE id = NEW.fuente_nombre_id AND es_oficial_cliente = 1 AND es_simulada = 0
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Una persona real requiere una fuente oficial del cliente';
+    END IF;
+END$$
+
+-- INV-8 / Documento 3 §3.3: conservar la procedencia exigida al editar una persona real.
+CREATE TRIGGER trg_persona_valida_procedencia_upd
+BEFORE UPDATE ON persona
+FOR EACH ROW
+BEGIN
+    IF NEW.es_simulada = 0 AND NOT EXISTS (
+        SELECT 1 FROM fuente
+        WHERE id = NEW.fuente_nombre_id AND es_oficial_cliente = 1 AND es_simulada = 0
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Una persona real requiere una fuente oficial del cliente';
+    END IF;
+END$$
+
+-- INV-8 / Documento 3 §3.3: los respaldos de sujetos simulados también deben ser simulados.
+CREATE TRIGGER trg_respaldo_valida_procedencia
+BEFORE INSERT ON afirmacion_respaldo
+FOR EACH ROW
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM afirmacion a
+        LEFT JOIN cargo c ON a.sujeto_tipo = 'cargo' AND c.id = a.sujeto_id AND c.es_simulado = 1
+        LEFT JOIN persona p ON a.sujeto_tipo = 'persona' AND p.id = a.sujeto_id AND p.es_simulada = 1
+        WHERE a.id = NEW.afirmacion_id AND (c.id IS NOT NULL OR p.id IS NOT NULL)
+    ) AND NOT EXISTS (SELECT 1 FROM fuente WHERE id = NEW.fuente_id AND es_simulada = 1) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Un sujeto simulado solo admite fuentes simuladas';
+    END IF;
+END$$
+
 DELIMITER ;
 
 -- INV-6 / E9: versión activa, independiente del estado de vigencia del dato.
