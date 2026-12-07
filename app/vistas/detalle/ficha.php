@@ -29,6 +29,9 @@ $seleccionActual = $sujeto === null ? null : $tipo . ':' . $sujeto['id'];
 <?php if ($datos['error'] !== null): ?>
     <p class="aviso aviso-error" role="alert"><?= e($datos['error']) ?></p>
 <?php endif; ?>
+<?php if ($datos['aviso'] !== null): ?>
+    <p class="aviso aviso-exito ficha-bloque" role="status"><?= e($datos['aviso']) ?></p>
+<?php endif; ?>
 <?php if ($sujeto === null) { return; } ?>
 
 <?php

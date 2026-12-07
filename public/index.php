@@ -60,9 +60,40 @@ if ($ruta === 'expediente' && in_array($metodo, ['GET', 'HEAD', 'POST'], true)) 
     return;
 }
 
+if ($ruta === 'evidencias' && in_array($metodo, ['GET', 'HEAD', 'POST'], true)) {
+    require $raiz . '/config/Conexion.php';
+    require $raiz . '/app/repositorios/AfirmacionRepositorio.php';
+    require $raiz . '/app/repositorios/DetalleRepositorio.php';
+    require $raiz . '/app/repositorios/FuenteRepositorio.php';
+    require $raiz . '/app/servicios/ValidadorAfirmacion.php';
+    require $raiz . '/app/servicios/ValidadorEstadoEvidencia.php';
+    require $raiz . '/app/controladores/EvidenciasControlador.php';
+
+    try {
+        $pdo = Conexion::abrir();
+        $afirmaciones = new AfirmacionRepositorio($pdo);
+        $fuentes = new FuenteRepositorio($pdo);
+        $controlador = new EvidenciasControlador(
+            new DetalleRepositorio($pdo),
+            $fuentes,
+            $afirmaciones,
+            new ValidadorAfirmacion($fuentes, $afirmaciones),
+            new ValidadorEstadoEvidencia(),
+        );
+        $controlador->atender($datos, $_GET, $metodo === 'POST' ? $_POST : null);
+    } catch (RuntimeException $excepcion) {
+        http_response_code(503);
+        render('aviso', $datos + [
+            'titulo' => 'Evidencias no disponibles',
+            'descripcion' => 'No fue posible completar la solicitud. Comprueba la conexión a MySQL e inténtalo de nuevo.',
+        ]);
+    }
+    return;
+}
+
 if ($metodo !== 'GET' && $metodo !== 'HEAD') {
     http_response_code(405);
-    header($ruta === 'expediente' ? 'Allow: GET, HEAD, POST' : 'Allow: GET, HEAD');
+    header(in_array($ruta, ['expediente', 'evidencias'], true) ? 'Allow: GET, HEAD, POST' : 'Allow: GET, HEAD');
     render('aviso', $datos + ['titulo' => 'Método no permitido', 'descripcion' => 'Esta ruta aún no admite envíos.']);
     return;
 }
@@ -100,6 +131,24 @@ if ($ruta === 'detalle') {
         render('aviso', $datos + [
             'titulo' => 'Detalle no disponible',
             'descripcion' => 'Comprueba la conexión a MySQL y que el esquema de PREVERIX esté importado.',
+        ]);
+    }
+    return;
+}
+
+if ($ruta === 'rechazos') {
+    require $raiz . '/config/Conexion.php';
+    require $raiz . '/app/repositorios/AfirmacionRepositorio.php';
+    require $raiz . '/app/controladores/RechazosControlador.php';
+
+    try {
+        $controlador = new RechazosControlador(new AfirmacionRepositorio(Conexion::abrir()));
+        $controlador->atender($datos);
+    } catch (RuntimeException $excepcion) {
+        http_response_code(503);
+        render('aviso', $datos + [
+            'titulo' => 'Registro de rechazos no disponible',
+            'descripcion' => 'Comprueba la conexión a MySQL e inténtalo de nuevo.',
         ]);
     }
     return;

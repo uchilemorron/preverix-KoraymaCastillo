@@ -362,6 +362,7 @@ dt .detalle-nota, h3 .detalle-nota { margin-inline-start: .35rem; }
 .detalle-evidencia blockquote { margin: .5rem 0; padding-left: .8rem; border-left: 2px solid var(--borde); color: var(--texto-secundario); white-space: pre-wrap; }
 .detalle-versiones { display: grid; gap: .65rem; margin: 0; padding: 0; list-style: none; }
 .detalle-version-historica { background: #f7f9fc; }
+.rechazo-datos { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (width < 900px) {
     :root { --alto-cabecera: 8.5rem; }

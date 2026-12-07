@@ -57,12 +57,18 @@ final class DetalleControlador
         if ($error !== null) {
             http_response_code(404);
         }
+        $aviso = null;
+        if ($sujeto !== null && ($_SESSION['evidencias_aviso']['sujeto'] ?? null) === $tipo . ':' . $sujeto['id']) {
+            $aviso = $_SESSION['evidencias_aviso']['mensaje'];
+            unset($_SESSION['evidencias_aviso']);
+        }
         render('detalle/ficha', $pagina + [
             'tipos' => self::TIPOS,
             'opciones' => $this->detalle->listarSujetos(),
             'tipo' => $tipo,
             'sujeto' => $sujeto,
             'error' => $error,
+            'aviso' => $aviso,
             'grupos' => $grupos,
             'linajes' => $linajes,
             'respaldos' => $respaldos,
