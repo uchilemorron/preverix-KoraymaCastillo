@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+$raiz = dirname(__DIR__);
+require $raiz . '/app/helpers.php';
+
+header('Content-Type: text/html; charset=UTF-8');
+header('X-Content-Type-Options: nosniff');
+session_start([
+    'use_strict_mode' => true,
+    'use_only_cookies' => true,
+    'cookie_httponly' => true,
+    'cookie_samesite' => 'Lax',
+    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'cookie_path' => rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/',
+]);
+tokenCsrf();
+
+$menu = [
+    'expediente' => 'P1 Expediente',
+    'directorio' => 'P2 Directorio',
+    'detalle' => 'P3 Detalle',
+    'evidencias' => 'P4 Evidencias',
+    'rechazos' => 'Rechazos',
+];
+$ruta = $_GET['r'] ?? null;
+$metodo = $_SERVER['REQUEST_METHOD'];
+$datos = ['menu' => $menu, 'ruta' => $ruta];
+
+if ($ruta !== null && (!is_string($ruta) || !isset($menu[$ruta]))) {
+    http_response_code(404);
+    render('aviso', $datos + ['titulo' => 'Página no encontrada', 'descripcion' => 'Vuelve al inicio o elige una opción del menú.']);
+    return;
+}
+
+if ($metodo === 'POST' && !validarCsrf($_POST['csrf'] ?? null)) {
+    http_response_code(403);
+    render('aviso', $datos + ['titulo' => 'Solicitud rechazada', 'descripcion' => 'Vuelve a abrir la página antes de enviar el formulario.']);
+    return;
+}
+
+if ($metodo !== 'GET' && $metodo !== 'HEAD') {
+    http_response_code(405);
+    header('Allow: GET, HEAD');
+    render('aviso', $datos + ['titulo' => 'Método no permitido', 'descripcion' => 'Esta ruta aún no admite envíos.']);
+    return;
+}
+
+if ($ruta !== null) {
+    http_response_code(501);
+    render('aviso', $datos + ['titulo' => $menu[$ruta], 'descripcion' => 'Esta pantalla aún está pendiente de implementación.']);
+    return;
+}
+
+require $raiz . '/config/Conexion.php';
+require $raiz . '/app/repositorios/InicioRepositorio.php';
+
+try {
+    $conteos = (new InicioRepositorio(Conexion::abrir()))->contar();
+    $mensajeError = null;
+} catch (RuntimeException $excepcion) {
+    http_response_code(503);
+    $conteos = [];
+    $mensajeError = 'Comprueba que MySQL esté iniciado, que app/config.php esté configurado y que el esquema de PREVERIX esté importado.';
+}
+
+render('inicio', $datos + [
+    'titulo' => 'Resumen de la base de evidencias',
+    'descripcion' => 'Consulta cuántos registros hay en las tablas principales de PREVERIX.',
+    'conteos' => $conteos,
+    'mensajeError' => $mensajeError,
+]);
