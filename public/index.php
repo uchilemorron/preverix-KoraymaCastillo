@@ -85,6 +85,26 @@ if ($ruta === 'directorio') {
     return;
 }
 
+if ($ruta === 'detalle') {
+    require $raiz . '/config/Conexion.php';
+    require $raiz . '/app/repositorios/DetalleRepositorio.php';
+    require $raiz . '/app/repositorios/AfirmacionRepositorio.php';
+    require $raiz . '/app/controladores/DetalleControlador.php';
+
+    try {
+        $pdo = Conexion::abrir();
+        $controlador = new DetalleControlador(new DetalleRepositorio($pdo), new AfirmacionRepositorio($pdo));
+        $controlador->atender($datos, $_GET);
+    } catch (RuntimeException $excepcion) {
+        http_response_code(503);
+        render('aviso', $datos + [
+            'titulo' => 'Detalle no disponible',
+            'descripcion' => 'Comprueba la conexión a MySQL y que el esquema de PREVERIX esté importado.',
+        ]);
+    }
+    return;
+}
+
 if ($ruta !== null) {
     http_response_code(501);
     render('aviso', $datos + ['titulo' => $menu[$ruta], 'descripcion' => 'Esta pantalla aún está pendiente de implementación.']);
