@@ -17,7 +17,9 @@ async def main():
     page = get("?r=auditoria").text
     assert page.count("<summary>")==len(audit["celdas"])==9
     for c in audit["celdas"]:
-        assert f'{c["cargos"]} cargos · {c["afirmaciones"]} afirmaciones' in page
+        cargo = "cargo" if c["cargos"] == 1 else "cargos"
+        evidencia = "afirmación" if c["afirmaciones"] == 1 else "afirmaciones"
+        assert f'{c["cargos"]} {cargo} · {c["afirmaciones"]} {evidencia}' in page
     assert all(v["motivo"] and v["tarea_correctiva"] for v in audit["vacios"])
     links = re.findall(r'href="([^"]*r=detalle[^"]*)"',page)
     assert links and 'Simulado' in page
