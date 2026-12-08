@@ -9,9 +9,9 @@
 
 <?php $sinFecha = false; ?>
 <div class="campo campo-ancho">
-    <label for="fuente_id">Fuente</label>
-    <select name="fuente_id" id="fuente_id"
-        <?php if (isset($errores['fuente_id'])): ?>aria-invalid="true" aria-describedby="fuente_id-error"<?php endif; ?>>
+    <label for="fuente_id">Fuente <span class="obligatorio" aria-hidden="true">*</span></label>
+    <select name="fuente_id" id="fuente_id" aria-describedby="fuente-nota<?= isset($errores['fuente_id']) ? ' fuente_id-error' : '' ?>"
+        <?php if (isset($errores['fuente_id'])): ?>aria-invalid="true"<?php endif; ?>>
         <option value="">Selecciona una fuente</option>
         <?php foreach ($datos['fuentes'] as $fuente): ?>
             <?php
@@ -26,6 +26,7 @@
             </option>
         <?php endforeach; ?>
     </select>
+    <p class="detalle-nota" id="fuente-nota">INV-1 · obligatoria: sin fuente la afirmación no se guarda</p>
     <?php if (isset($errores['fuente_id'])): ?><p class="error-campo" id="fuente_id-error"><?= e($errores['fuente_id']) ?></p><?php endif; ?>
 </div>
 
@@ -34,7 +35,7 @@
     $esVigencia = $campo === 'estado_vigencia';
     $seleccion = $esVigencia && $sinFecha ? 'pendiente' : ($valores[$campo] ?? '');
     ?>
-    <div class="campo">
+    <div class="campo evidencia-estado">
         <label for="<?= e($campo) ?>"><?= e($etiqueta) ?></label>
         <select name="<?= e($campo) ?>" id="<?= e($campo) ?>" required
             <?php if (isset($errores[$campo])): ?>aria-invalid="true"<?php endif; ?>

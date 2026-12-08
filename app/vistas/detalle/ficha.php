@@ -73,7 +73,7 @@ $tipoVinculado = $esCargo ? 'persona' : 'cargo';
             <div><dt>Familia funcional</dt><dd><?= e($familias[$sujeto['familia_funcional']] ?? $sujeto['familia_funcional']) ?></dd></div>
             <div><dt>Nivel</dt><dd><?= e($niveles[$sujeto['nivel']] ?? $sujeto['nivel']) ?></dd></div>
             <div><dt>Área</dt><dd><?= e($sujeto['area']) ?></dd></div>
-            <div><dt>Tipo de sede</dt><dd><?= e($sujeto['tipo_sede']) ?></dd></div>
+            <div><dt>Tipo de sede</dt><dd><?= datoDocumentado($sujeto['tipo_sede']) ?></dd></div>
         <?php else: ?>
             <div><dt>Nombre</dt><dd><?= e($sujeto['nombre']) ?></dd></div>
         <?php endif; ?>
@@ -101,9 +101,9 @@ $tipoVinculado = $esCargo ? 'persona' : 'cargo';
     <?php endif; ?>
     <?php foreach ($datos['grupos'] as $atributo => $afirmaciones): ?>
         <section class="detalle-atributo">
-            <h3><?= e(ucfirst(str_replace('_', ' ', (string) $atributo))) ?></h3>
+            <h3><?= e(etiquetaAtributo((string) $atributo)) ?></h3>
             <?php if (count(array_unique(array_column($afirmaciones, 'valor'), SORT_STRING)) > 1): ?>
-                <p class="aviso directorio-aviso" role="status">Conflicto en «<?= e($atributo) ?>»: hay linajes vigentes con valores distintos.</p>
+                <p class="aviso directorio-aviso" role="status">Conflicto en «<?= e(etiquetaAtributo((string) $atributo)) ?>»: hay linajes vigentes con valores distintos.</p>
             <?php endif; ?>
             <?php foreach ($afirmaciones as $afirmacion): ?>
                 <article class="detalle-evidencia">
@@ -135,7 +135,7 @@ $tipoVinculado = $esCargo ? 'persona' : 'cargo';
         <?php foreach ($datos['linajes'] as $versiones): ?>
             <?php $ultima = $versiones[array_key_last($versiones)]; ?>
             <section class="detalle-atributo">
-                <h3><?= e(ucfirst(str_replace('_', ' ', $ultima['atributo']))) ?></h3>
+                <h3><?= e(etiquetaAtributo($ultima['atributo'])) ?></h3>
                 <ol class="detalle-versiones">
                     <?php foreach ($versiones as $version): ?>
                         <?php $historica = (int) $version['es_historico'] === 1; ?>

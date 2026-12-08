@@ -1,27 +1,21 @@
 <?php if ($afirmaciones !== []): ?>
-    <?php
-    $atributos = [
-        'razon_social' => 'Razón social',
-        'tipo_operacion' => 'Tipo de operación',
-        'proceso_evaluacion_proveedores' => 'Proceso de evaluación de proveedores',
-        'area' => 'Área',
-        'situacion' => 'Situación',
-        'funcion' => 'Función',
-    ];
-    ?>
-    <ul class="directorio-afirmaciones">
+    <ul class="directorio-afirmaciones<?= $compacta ? ' directorio-afirmaciones-compactas' : '' ?>">
         <?php foreach ($afirmaciones as $afirmacion): ?>
             <li data-estado="<?= e($afirmacion['estado_evidencia']) ?>" data-vigencia="<?= e($afirmacion['estado_vigencia']) ?>">
-                <span class="directorio-atributo"><?= e($atributos[$afirmacion['atributo']] ?? ucfirst(str_replace('_', ' ', $afirmacion['atributo']))) ?></span>
-                <p><?= e($afirmacion['valor']) ?></p>
+                <span class="directorio-atributo"><?= e(etiquetaAtributo($afirmacion['atributo'])) ?></span>
+                <?php if (!$compacta): ?>
+                    <p><?= e($afirmacion['valor']) ?></p>
+                <?php endif; ?>
                 <div class="directorio-estados">
                     <?= insigniaEvidencia($afirmacion['estado_evidencia']) ?>
                     <?= insigniaVigencia($afirmacion['estado_vigencia']) ?>
                 </div>
-                <p class="directorio-fuente">
-                    Fuente: <?= e($afirmacion['fuente_referencia']) ?>
-                    <?= insigniaSimulado($afirmacion['fuente_codigo']) ?>
-                </p>
+                <?php if (!$compacta): ?>
+                    <p class="directorio-fuente">
+                        Fuente: <?= e($afirmacion['fuente_referencia']) ?>
+                        <?= insigniaSimulado($afirmacion['fuente_codigo']) ?>
+                    </p>
+                <?php endif; ?>
             </li>
         <?php endforeach; ?>
     </ul>

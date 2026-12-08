@@ -18,7 +18,7 @@ $valores = $datos['valores'];
                 <?php endif; ?>
             </dd>
         </div>
-        <div><dt>Atributo</dt><dd><?= e($anterior['atributo']) ?></dd></div>
+        <div><dt>Atributo</dt><dd><?= e(etiquetaAtributo($anterior['atributo'])) ?></dd></div>
         <div><dt>Valor</dt><dd><?= e($anterior['valor']) ?></dd></div>
         <div><dt>Texto literal</dt><dd><?= e($anterior['texto_literal']) ?></dd></div>
         <div class="campo-ancho">

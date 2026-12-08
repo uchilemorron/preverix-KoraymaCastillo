@@ -1,7 +1,7 @@
 SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'; -- E7
 CREATE DATABASE IF NOT EXISTS preverix CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 USE preverix;
-
+SET NAMES utf8mb4;
 -- E1: reinstalación del esquema. Estas sentencias eliminan los datos existentes.
 DROP VIEW IF EXISTS v_afirmacion_vigente;
 DROP TABLE IF EXISTS accion_evidencia;

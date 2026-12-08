@@ -68,7 +68,7 @@ $cantidadPersonas = count($datos['personas']);
         <h2 id="organizacion-titulo">Organización</h2>
         <?php foreach ($datos['organizaciones'] as $organizacion): ?>
             <h3><?= e($organizacion['razon_social']) ?></h3>
-            <?php $afirmaciones = $organizacion['afirmaciones']; require __DIR__ . '/afirmaciones.php'; ?>
+            <?php $afirmaciones = $organizacion['afirmaciones']; $compacta = false; require __DIR__ . '/afirmaciones.php'; ?>
         <?php endforeach; ?>
     </section>
 <?php endif; ?>
@@ -90,7 +90,7 @@ $cantidadPersonas = count($datos['personas']);
                             <article class="directorio-registro" data-cargo-id="<?= e($cargo['id']) ?>">
                                 <header>
                                     <h5>
-                                        <a href="<?= e(url('detalle', ['tipo' => 'cargo', 'id' => $cargo['id']])) ?>" lang="<?= e($cargo['idioma_titulo']) ?>"><?= e($cargo['titulo_original']) ?></a>
+                                        <span lang="<?= e($cargo['idioma_titulo']) ?>"><?= e($cargo['titulo_original']) ?></span>
                                         <span class="pildora alias"><?= e(strtoupper($cargo['idioma_titulo'])) ?></span>
                                     </h5>
                                     <?php if ($cargo['titulo_traducido'] !== null && $cargo['titulo_traducido'] !== ''): ?>
@@ -101,18 +101,19 @@ $cantidadPersonas = count($datos['personas']);
                                     <?php endif; ?>
                                 </header>
                                 <dl class="directorio-metadatos">
-                                    <div><dt>Área</dt><dd><?= e($cargo['area']) ?></dd></div>
-                                    <div><dt>Tipo de sede</dt><dd><?= e($cargo['tipo_sede']) ?></dd></div>
+                                    <div><dt>Área</dt><dd><?= datoDocumentado($cargo['area']) ?></dd></div>
+                                    <div><dt>Tipo de sede</dt><dd><?= datoDocumentado($cargo['tipo_sede']) ?></dd></div>
                                     <div><dt>Titular</dt><dd><?= e(implode(' · ', $datos['titulares'][$cargo['id']] ?? ['Sin titular'])) ?></dd></div>
                                     <div>
                                         <dt>Autoridad de compra</dt>
                                         <?php foreach ($datos['autoridad'][$cargo['id']] ?? [] as $autoridad): ?>
                                             <dd><?= e($autoridad['valor']) ?> <?= insigniaEvidencia($autoridad['estado_evidencia']) ?></dd>
                                         <?php endforeach; ?>
-                                        <?php if (!isset($datos['autoridad'][$cargo['id']])): ?><dd>no documentada</dd><?php endif; ?>
+                                        <?php if (!isset($datos['autoridad'][$cargo['id']])): ?><dd><?= datoDocumentado(null) ?></dd><?php endif; ?>
                                     </div>
                                 </dl>
-                                <?php $afirmaciones = $cargo['afirmaciones']; require __DIR__ . '/afirmaciones.php'; ?>
+                                <?php $afirmaciones = $cargo['afirmaciones']; $compacta = true; require __DIR__ . '/afirmaciones.php'; ?>
+                                <a class="directorio-enlace-detalle" href="<?= e(url('detalle', ['tipo' => 'cargo', 'id' => $cargo['id']])) ?>" aria-label="Ver evidencia (P3) de <?= e($cargo['titulo_original']) ?>">Ver evidencia (P3) →</a>
                             </article>
                         <?php endforeach; ?>
                     </section>
@@ -130,12 +131,13 @@ $cantidadPersonas = count($datos['personas']);
         <div class="directorio-personas">
             <?php foreach ($datos['personas'] as $persona): ?>
                 <article class="tarjeta directorio-registro" data-persona-id="<?= e($persona['id']) ?>">
-                    <h3><a href="<?= e(url('detalle', ['tipo' => 'persona', 'id' => $persona['id']])) ?>"><?= e($persona['nombre']) ?></a></h3>
+                    <h3><?= e($persona['nombre']) ?></h3>
                     <p class="directorio-secundario"><?= e($persona['codigo']) ?> <?= insigniaSimulado($persona['codigo']) ?></p>
                     <dl class="directorio-metadatos">
                         <div><dt>Cargo</dt><dd><?= e(implode(' · ', $datos['cargosDePersona'][$persona['id']] ?? ['Sin cargo conocido'])) ?></dd></div>
                     </dl>
-                    <?php $afirmaciones = $persona['afirmaciones']; require __DIR__ . '/afirmaciones.php'; ?>
+                    <?php $afirmaciones = $persona['afirmaciones']; $compacta = true; require __DIR__ . '/afirmaciones.php'; ?>
+                    <a class="directorio-enlace-detalle" href="<?= e(url('detalle', ['tipo' => 'persona', 'id' => $persona['id']])) ?>" aria-label="Ver evidencia (P3) de <?= e($persona['nombre']) ?>">Ver evidencia (P3) →</a>
                 </article>
             <?php endforeach; ?>
         </div>
@@ -148,14 +150,13 @@ $cantidadPersonas = count($datos['personas']);
         <?php foreach ($datos['historicas'] as $sujeto): ?>
             <article class="directorio-registro">
                 <h3>
-                    <?php if ($sujeto['tipo'] === 'organizacion'): ?>
-                        <?= e($sujeto['nombre']) ?>
-                    <?php else: ?>
-                        <a href="<?= e(url('detalle', ['tipo' => $sujeto['tipo'], 'id' => $sujeto['id']])) ?>"><?= e($sujeto['nombre']) ?></a>
-                    <?php endif; ?>
+                    <?= e($sujeto['nombre']) ?>
                     <?= insigniaSimulado($sujeto['codigo']) ?>
                 </h3>
-                <?php $afirmaciones = $sujeto['afirmaciones']; require __DIR__ . '/afirmaciones.php'; ?>
+                <?php $afirmaciones = $sujeto['afirmaciones']; $compacta = $sujeto['tipo'] !== 'organizacion'; require __DIR__ . '/afirmaciones.php'; ?>
+                <?php if ($compacta): ?>
+                    <a class="directorio-enlace-detalle" href="<?= e(url('detalle', ['tipo' => $sujeto['tipo'], 'id' => $sujeto['id']])) ?>" aria-label="Ver evidencia (P3) de <?= e($sujeto['nombre']) ?>">Ver evidencia (P3) →</a>
+                <?php endif; ?>
             </article>
         <?php endforeach; ?>
     </section>

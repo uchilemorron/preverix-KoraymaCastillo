@@ -23,6 +23,7 @@ $menu = [
     'detalle' => 'P3 Detalle',
     'evidencias' => 'P4 Evidencias',
     'rechazos' => 'Rechazos',
+    'extraer' => 'Extraer',
 ];
 $ruta = $_GET['r'] ?? null;
 $metodo = $_SERVER['REQUEST_METHOD'];
@@ -86,6 +87,27 @@ if ($ruta === 'evidencias' && in_array($metodo, ['GET', 'HEAD', 'POST'], true)) 
         render('aviso', $datos + [
             'titulo' => 'Evidencias no disponibles',
             'descripcion' => 'No fue posible completar la solicitud. Comprueba la conexión a MySQL e inténtalo de nuevo.',
+        ]);
+    }
+    return;
+}
+
+if ($ruta === 'extraer' && in_array($metodo, ['GET', 'HEAD', 'POST'], true)) {
+    require $raiz . '/config/Conexion.php';
+    require $raiz . '/app/servicios/ClienteIA.php';
+    require $raiz . '/app/servicios/Verificador.php';
+    require $raiz . '/app/servicios/Extractor.php';
+    require $raiz . '/app/controladores/ExtractorControlador.php';
+
+    try {
+        $pdo = Conexion::abrir();
+        $controlador = new ExtractorControlador(new Extractor($pdo, new ClienteIA($raiz), new Verificador($pdo), $raiz));
+        $controlador->atender($datos, $_GET, $metodo === 'POST' ? $_POST : null);
+    } catch (RuntimeException | PDOException $excepcion) {
+        http_response_code(503);
+        render('aviso', $datos + [
+            'titulo' => 'Extractor no disponible',
+            'descripcion' => 'Comprueba MySQL, que database/dia4.sql esté importado y que exista prompts/extractor_v1.md.',
         ]);
     }
     return;

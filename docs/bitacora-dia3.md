@@ -62,14 +62,14 @@ Incluye también estas enmiendas, con la misma numeración:
 ### Corrección C1
 
 ~~~~text
-Antes de escribir el esquema, corrige dos enmiendas en la especificación. No toques ningún otro archivo ni ninguna otra enmienda.\
-\
-1\. E8 (reglas-preverix.md, design.md y tasks.md): elimina «DEFAULT NULL» de estado_evidencia y estado_vigencia. Las dos columnas quedan ENUM ... NOT NULL, sin DEFAULT, como dice design.md para INV-5. El trigger BEFORE INSERT de afirmacion sigue rechazando NULL y '' (en MySQL 8 el trigger recibe NULL al omitir una columna NOT NULL, también con sql_mode='') y exigiendo fuente oficial para confirmado_cliente. Corrige igual el punto INV-5 de tu lista de invariantes.\
-\
-2\. E7 (tech.md, design.md y tasks.md): el modo de sesión no puede ser solo 'STRICT_ALL_TABLES', porque eso desactiva NO_ZERO_DATE, NO_ZERO_IN_DATE, ERROR_FOR_DIVISION_BY_ZERO y NO_ENGINE_SUBSTITUTION. Debe ser:\
-SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'\
-tanto al conectar con PDO como al inicio de schema.sql y seed.sql.\
-\
+Antes de escribir el esquema, corrige dos enmiendas en la especificación. No toques ningún otro archivo ni ninguna otra enmienda.
+
+1. E8 (reglas-preverix.md, design.md y tasks.md): elimina «DEFAULT NULL» de estado_evidencia y estado_vigencia. Las dos columnas quedan ENUM ... NOT NULL, sin DEFAULT, como dice design.md para INV-5. El trigger BEFORE INSERT de afirmacion sigue rechazando NULL y '' (en MySQL 8 el trigger recibe NULL al omitir una columna NOT NULL, también con sql_mode='') y exigiendo fuente oficial para confirmado_cliente. Corrige igual el punto INV-5 de tu lista de invariantes.
+
+2. E7 (tech.md, design.md y tasks.md): el modo de sesión no puede ser solo 'STRICT_ALL_TABLES', porque eso desactiva NO_ZERO_DATE, NO_ZERO_IN_DATE, ERROR_FOR_DIVISION_BY_ZERO y NO_ENGINE_SUBSTITUTION. Debe ser:
+SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'
+tanto al conectar con PDO como al inicio de schema.sql y seed.sql.
+
 Al terminar, muéstrame solo las filas E7 y E8 de la tabla de enmiendas y el punto INV-5 de la lista, ya corregidos. No escribas el esquema todavía y no hagas commit.
 ~~~~
 
@@ -82,20 +82,20 @@ Confirmo la lista de invariantes. Escribe el esquema en el archivo que fija la e
 ### Corrección C2
 
 ~~~~text
-Corrige solo database/schema.sql. No toques ningún otro archivo ni ninguna otra tabla, restricción o trigger.\
-\
-1\. En la tabla expediente, agrega:\
-&#x20;  CONSTRAINT ck_expediente_obligatorios CHECK (CHAR_LENGTH(TRIM(pais)) > 0 AND CHAR_LENGTH(TRIM(oferta)) > 0 AND CHAR_LENGTH(TRIM(objetivo)) > 0) -- E3 / R-09: P1 no admite país, oferta ni objetivo vacíos.\
-\
-2\. En el trigger trg_afirmacion_valida_estados (BEFORE INSERT ON afirmacion), después del bloque de R-04, agrega este control (Documento 3, sección 3.3: nunca se atribuye un dato inventado a una fuente real):\
-&#x20;  IF (NEW\.sujeto_tipo = 'cargo' AND EXISTS (SELECT 1 FROM cargo WHERE id = NEW\.sujeto_id AND es_simulado = 1))\
-&#x20;     OR (NEW\.sujeto_tipo = 'persona' AND EXISTS (SELECT 1 FROM persona WHERE id = NEW\.sujeto_id AND es_simulada = 1)) THEN\
-&#x20;      IF NOT EXISTS (SELECT 1 FROM fuente WHERE id = NEW\.fuente_id AND es_simulada = 1) THEN\
-&#x20;          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Un sujeto simulado solo admite fuentes simuladas';\
-&#x20;      END IF;\
-&#x20;  END IF;\
-&#x20;  Coméntalo como «INV-8 / E4 / Documento 3 §3.3».\
-\
+Corrige solo database/schema.sql. No toques ningún otro archivo ni ninguna otra tabla, restricción o trigger.
+
+1. En la tabla expediente, agrega:
+   CONSTRAINT ck_expediente_obligatorios CHECK (CHAR_LENGTH(TRIM(pais)) > 0 AND CHAR_LENGTH(TRIM(oferta)) > 0 AND CHAR_LENGTH(TRIM(objetivo)) > 0) -- E3 / R-09: P1 no admite país, oferta ni objetivo vacíos.
+
+2. En el trigger trg_afirmacion_valida_estados (BEFORE INSERT ON afirmacion), después del bloque de R-04, agrega este control (Documento 3, sección 3.3: nunca se atribuye un dato inventado a una fuente real):
+   IF (NEW.sujeto_tipo = 'cargo' AND EXISTS (SELECT 1 FROM cargo WHERE id = NEW.sujeto_id AND es_simulado = 1))
+      OR (NEW.sujeto_tipo = 'persona' AND EXISTS (SELECT 1 FROM persona WHERE id = NEW.sujeto_id AND es_simulada = 1)) THEN
+       IF NOT EXISTS (SELECT 1 FROM fuente WHERE id = NEW.fuente_id AND es_simulada = 1) THEN
+           SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Un sujeto simulado solo admite fuentes simuladas';
+       END IF;
+   END IF;
+   Coméntalo como «INV-8 / E4 / Documento 3 §3.3».
+
 Pruébalo en una base temporal con mysql.exe: importa sin errores; INSERT de expediente con pais '' da 3819; una afirmación sobre un cargo con es_simulado = 1 y una fuente con es_simulada = 0 da 1644; la misma afirmación con una fuente simulada se acepta; y siguen igual el 1048 de fuente_id NULL, el 1644 de UPDATE y DELETE, y el 1644 de confirmado_cliente con fuente no oficial. Borra la base temporal. Declara el cambio como enmienda E13 en design.md (Data Models 2.2, fila INV-8) y muéstrame solo las líneas cambiadas. No hagas commit.
 ~~~~
 
@@ -161,53 +161,53 @@ Crea P1 en ExpedienteControlador y app/vistas/expediente/ficha.php (?r=expedient
 ### Corrección C3
 
 ~~~~text
-Corrige solo P1: app/controladores/ExpedienteControlador.php, app/repositorios/ExpedienteRepositorio.php y app/vistas/expediente/ficha.php (y, si hace falta, una regla nueva en public/assets/css/app.css). No toques ningún otro archivo.\
-\
-El Documento 3 exige que P1 cree y edite el expediente y valide cliente, país, oferta y objetivo. Hoy, si no hay expediente, P1 responde 404 sin formulario.\
-\
-1\. Si la tabla expediente está vacía, P1 muestra el mismo formulario en modo «Crear expediente», con código 200 y sin el bloque «Cliente» de solo lectura. Agrega arriba un campo obligatorio «Cliente», un select con las organizaciones de la tabla organizacion (razón social), con la opción vacía «Selecciona el cliente».\
-2\. Validación en el servidor al crear: cliente obligatorio y existente en organizacion (consulta preparada), con el mensaje «Cliente es un campo obligatorio.» bajo el campo. Además, las mismas validaciones actuales de país, oferta, objetivo, hitos y ruta. Si algo falla: 422, un mensaje por campo, valores conservados y nada guardado.\
-3\. Al crear: INSERT con sentencia preparada en ExpedienteRepositorio::crear(), estado_r00 en_curso, después 303 a ?r=expediente y el aviso «Expediente creado.». Si al enviar ya existe un expediente (otra pestaña), no insertes: 409 y el mensaje «Ya existe un expediente. Solo se puede editar.» (R-09.4).\
-4\. Si ya existe un expediente, todo sigue exactamente igual que hoy (modo edición; el cliente se muestra en solo lectura).\
-\
+Corrige solo P1: app/controladores/ExpedienteControlador.php, app/repositorios/ExpedienteRepositorio.php y app/vistas/expediente/ficha.php (y, si hace falta, una regla nueva en public/assets/css/app.css). No toques ningún otro archivo.
+
+El Documento 3 exige que P1 cree y edite el expediente y valide cliente, país, oferta y objetivo. Hoy, si no hay expediente, P1 responde 404 sin formulario.
+
+1. Si la tabla expediente está vacía, P1 muestra el mismo formulario en modo «Crear expediente», con código 200 y sin el bloque «Cliente» de solo lectura. Agrega arriba un campo obligatorio «Cliente», un select con las organizaciones de la tabla organizacion (razón social), con la opción vacía «Selecciona el cliente».
+2. Validación en el servidor al crear: cliente obligatorio y existente en organizacion (consulta preparada), con el mensaje «Cliente es un campo obligatorio.» bajo el campo. Además, las mismas validaciones actuales de país, oferta, objetivo, hitos y ruta. Si algo falla: 422, un mensaje por campo, valores conservados y nada guardado.
+3. Al crear: INSERT con sentencia preparada en ExpedienteRepositorio::crear(), estado_r00 en_curso, después 303 a ?r=expediente y el aviso «Expediente creado.». Si al enviar ya existe un expediente (otra pestaña), no insertes: 409 y el mensaje «Ya existe un expediente. Solo se puede editar.» (R-09.4).
+4. Si ya existe un expediente, todo sigue exactamente igual que hoy (modo edición; el cliente se muestra en solo lectura).
+
 CSRF, sentencias preparadas y e() como en el resto. Al terminar, indica archivo y líneas de cada validación (cliente, país, oferta, objetivo) y de la restricción de la base que la respalda (expediente.organizacion_id NOT NULL con clave foránea y uq_expediente_organizacion; ck_expediente_obligatorios). No hagas commit.
 ~~~~
 
 ### Prompt 6
 
 ~~~~text
-Crea P2 en DirectorioControlador y app/vistas/directorio/mapa.php (?r=directorio), leyendo afirmaciones de v_afirmacion_vigente:\
-\- Arriba, «Organización» con sus afirmaciones vigentes (las confirmado_cliente de las fuentes oficiales).\
-\- Cargos agrupados por familia_funcional y nivel (cuadrícula 3 × 3): título original con chip de idioma (EN/ES) y la traducción debajo, área, tipo de sede (vacío si no está documentada), titular o indicador «Sin titular» (vacante), autoridad de compra solo si existe una afirmación autoridad_compra con vigencia vigente y si no «no documentada», y sus afirmaciones con estado y vigencia.\
-\- Personas: código DEMO-, nombre, cargo o «Sin cargo conocido», y sus afirmaciones.\
-\- Las afirmaciones con vigencia historico, en una sección separada con etiqueta de históricas (R-12.3).\
-\- Filtros combinables por familia, nivel, estado de evidencia y vigencia (lista blanca, sentencias preparadas), y dos botones de filtro rápido como enlaces GET: «Brechas: sin titular / sin cargo (V3)» y «Hecho vs. sugerido (V5)» (confirmado_cliente + sugerido_preverix).\
-\- Leyenda «N cargos · M personas · ◇ Sugerido por PREVERIX indica una inferencia, no un hecho». Todo registro DEMO- con la etiqueta «Simulado»; sugerido_preverix con .estado-sugerido.\
-\- Cada cargo y persona enlaza a ?r=detalle.\
+Crea P2 en DirectorioControlador y app/vistas/directorio/mapa.php (?r=directorio), leyendo afirmaciones de v_afirmacion_vigente:
+- Arriba, «Organización» con sus afirmaciones vigentes (las confirmado_cliente de las fuentes oficiales).
+- Cargos agrupados por familia_funcional y nivel (cuadrícula 3 × 3): título original con chip de idioma (EN/ES) y la traducción debajo, área, tipo de sede (vacío si no está documentada), titular o indicador «Sin titular» (vacante), autoridad de compra solo si existe una afirmación autoridad_compra con vigencia vigente y si no «no documentada», y sus afirmaciones con estado y vigencia.
+- Personas: código DEMO-, nombre, cargo o «Sin cargo conocido», y sus afirmaciones.
+- Las afirmaciones con vigencia historico, en una sección separada con etiqueta de históricas (R-12.3).
+- Filtros combinables por familia, nivel, estado de evidencia y vigencia (lista blanca, sentencias preparadas), y dos botones de filtro rápido como enlaces GET: «Brechas: sin titular / sin cargo (V3)» y «Hecho vs. sugerido (V5)» (confirmado_cliente + sugerido_preverix).
+- Leyenda «N cargos · M personas · ◇ Sugerido por PREVERIX indica una inferencia, no un hecho». Todo registro DEMO- con la etiqueta «Simulado»; sugerido_preverix con .estado-sugerido.
+- Cada cargo y persona enlaza a ?r=detalle.
 Al terminar, indica archivo y líneas donde se cumplen INV-2, INV-3, INV-5 e INV-8.
-Precisiones (no cambian nada más del prompt):\
-\- Los filtros de estado de evidencia y de vigencia se aplican también al bloque «Organización», para que el filtro «Hecho vs. sugerido (V5)» muestre las confirmado_cliente de la organización junto a las sugerido_preverix de los cargos.\
-\- El filtro de estado de evidencia admite varios valores a la vez (estado[]=confirmado_cliente&estado[]=sugerido_preverix), siempre contra la lista blanca de los 7 valores; lo mismo la vigencia con sus 3 valores. Un valor fuera de la lista blanca se ignora y se muestra un aviso, sin error 500.\
-\- Con filtros de estado o vigencia activos, solo se muestran los cargos, las personas y el bloque de organización que tengan al menos una afirmación que cumpla el filtro.\
-\- Los filtros de familia y nivel se aplican a los cargos y a las personas a través del cargo de su vínculo; las personas sin cargo solo aparecen cuando no hay filtro de familia ni de nivel.\
-\- «Brechas: sin titular / sin cargo (V3)» muestra solo los cargos sin ningún vínculo y las personas sin vínculo con cargo (en la semilla: 4 cargos y 2 personas), sin otros filtros.\
-\- La sección de históricas de P2 es para estado_vigencia = 'historico' de v_afirmacion_vigente. Las versiones reemplazadas (es_historico = 1) no se muestran en P2: son del historial de P3.\
-\- El bloque «Organización» es real: no lleva la etiqueta «Simulado».
+Precisiones (no cambian nada más del prompt):
+- Los filtros de estado de evidencia y de vigencia se aplican también al bloque «Organización», para que el filtro «Hecho vs. sugerido (V5)» muestre las confirmado_cliente de la organización junto a las sugerido_preverix de los cargos.
+- El filtro de estado de evidencia admite varios valores a la vez (estado[]=confirmado_cliente&estado[]=sugerido_preverix), siempre contra la lista blanca de los 7 valores; lo mismo la vigencia con sus 3 valores. Un valor fuera de la lista blanca se ignora y se muestra un aviso, sin error 500.
+- Con filtros de estado o vigencia activos, solo se muestran los cargos, las personas y el bloque de organización que tengan al menos una afirmación que cumpla el filtro.
+- Los filtros de familia y nivel se aplican a los cargos y a las personas a través del cargo de su vínculo; las personas sin cargo solo aparecen cuando no hay filtro de familia ni de nivel.
+- «Brechas: sin titular / sin cargo (V3)» muestra solo los cargos sin ningún vínculo y las personas sin vínculo con cargo (en la semilla: 4 cargos y 2 personas), sin otros filtros.
+- La sección de históricas de P2 es para estado_vigencia = 'historico' de v_afirmacion_vigente. Las versiones reemplazadas (es_historico = 1) no se muestran en P2: son del historial de P3.
+- El bloque «Organización» es real: no lleva la etiqueta «Simulado».
 ~~~~
 
 ### Prompt 7
 
 ~~~~text
-Crea P3 (enmienda E5) en DetalleControlador y app/vistas/detalle/ficha.php (?r=detalle&tipo=cargo|persona&id=N), con AfirmacionRepositorio::buscarPorLinaje() y un repositorio de detalle si hace falta:\
-\
-\- Arriba, un selector GET con lista agrupada (optgroup «Cargos»: código DEMO- y título; «Personas»: código y nombre) y un botón «Ver detalle». Puede cambiar con JS mínimo en public/assets/js, pero debe funcionar sin JS. Sin parámetros: solo el selector y el texto «Elija un cargo o una persona para ver su evidencia», con código 200. Parámetros inválidos (tipo distinto de cargo o persona, id no numérico) o registro inexistente: 404 con un mensaje claro.\
-\- Ficha del cargo: título original, idioma y traducción en campos separados (con la nota «INV-2 · campo separado»), familia, nivel, área, tipo de sede (vacío si no está documentada) y titulares con su código DEMO- (o «Sin titular»). Ficha de la persona: código, nombre y cargos (o «Sin cargo conocido»). Todo registro DEMO- con la etiqueta «Simulado». Botón «+ Registrar afirmación» que lleve a ?r=evidencias&sujeto=cargo:N (o persona:N).\
-\- Afirmaciones atributo por atributo (versiones vigentes, de v_afirmacion_vigente): valor, texto literal, estado de evidencia y vigencia con las insignias de los helpers (sugerido_preverix con .estado-sugerido), y su fuente: referencia (enlace clicable solo si empieza por http\:// o https\://, con rel="noopener noreferrer"), código y etiqueta «Simulado» si es DEMO-, autor, sección, si es oficial del cliente, y las dos fechas por separado: fecha del dato («Sin fecha del dato» si falta) y fecha de consulta (con la nota «INV-4»). Si la afirmación tiene filas en afirmacion_respaldo, muestra también esas fuentes como «Fuentes de respaldo» (R-05).\
-\- Historial de cada linaje (AfirmacionRepositorio::buscarPorLinaje(), leyendo la tabla afirmacion y no la vista), en orden ascendente por version (v1, v2…), como pide R-14.6: «Versión vigente» y «Versión histórica» (tachada), con el motivo de corrección y la fuente de cada versión. Aclara en la interfaz que la versión histórica (INV-6, es_historico = 1) no es lo mismo que la vigencia «Histórico» del dato (ADR-002). Si hay dos linajes vigentes del mismo atributo con valores distintos, muestra un aviso de conflicto.\
-\- Solo la versión vigente tiene el botón «Corregir (crear vN)», con N = versión siguiente, hacia ?r=evidencias&corregir=\<id>.\
-\
-Sentencias preparadas, e() en toda salida y lista blanca para tipo. Agrega «detalle» al enrutador de public/index.php sin cambiar las otras rutas. No toques P1 ni P2 salvo que haga falta para enlazar a P3.\
-\
+Crea P3 (enmienda E5) en DetalleControlador y app/vistas/detalle/ficha.php (?r=detalle&tipo=cargo|persona&id=N), con AfirmacionRepositorio::buscarPorLinaje() y un repositorio de detalle si hace falta:
+
+- Arriba, un selector GET con lista agrupada (optgroup «Cargos»: código DEMO- y título; «Personas»: código y nombre) y un botón «Ver detalle». Puede cambiar con JS mínimo en public/assets/js, pero debe funcionar sin JS. Sin parámetros: solo el selector y el texto «Elija un cargo o una persona para ver su evidencia», con código 200. Parámetros inválidos (tipo distinto de cargo o persona, id no numérico) o registro inexistente: 404 con un mensaje claro.
+- Ficha del cargo: título original, idioma y traducción en campos separados (con la nota «INV-2 · campo separado»), familia, nivel, área, tipo de sede (vacío si no está documentada) y titulares con su código DEMO- (o «Sin titular»). Ficha de la persona: código, nombre y cargos (o «Sin cargo conocido»). Todo registro DEMO- con la etiqueta «Simulado». Botón «+ Registrar afirmación» que lleve a ?r=evidencias&sujeto=cargo:N (o persona:N).
+- Afirmaciones atributo por atributo (versiones vigentes, de v_afirmacion_vigente): valor, texto literal, estado de evidencia y vigencia con las insignias de los helpers (sugerido_preverix con .estado-sugerido), y su fuente: referencia (enlace clicable solo si empieza por http:// o https://, con rel="noopener noreferrer"), código y etiqueta «Simulado» si es DEMO-, autor, sección, si es oficial del cliente, y las dos fechas por separado: fecha del dato («Sin fecha del dato» si falta) y fecha de consulta (con la nota «INV-4»). Si la afirmación tiene filas en afirmacion_respaldo, muestra también esas fuentes como «Fuentes de respaldo» (R-05).
+- Historial de cada linaje (AfirmacionRepositorio::buscarPorLinaje(), leyendo la tabla afirmacion y no la vista), en orden ascendente por version (v1, v2…), como pide R-14.6: «Versión vigente» y «Versión histórica» (tachada), con el motivo de corrección y la fuente de cada versión. Aclara en la interfaz que la versión histórica (INV-6, es_historico = 1) no es lo mismo que la vigencia «Histórico» del dato (ADR-002). Si hay dos linajes vigentes del mismo atributo con valores distintos, muestra un aviso de conflicto.
+- Solo la versión vigente tiene el botón «Corregir (crear vN)», con N = versión siguiente, hacia ?r=evidencias&corregir=<id>.
+
+Sentencias preparadas, e() en toda salida y lista blanca para tipo. Agrega «detalle» al enrutador de public/index.php sin cambiar las otras rutas. No toques P1 ni P2 salvo que haga falta para enlazar a P3.
+
 Pruébalo contra la semilla: DEMO-C01 (Procurement Manager, EN) muestra original y traducción separados y su corroborado_independiente con DEMO-F01 y la fuente de respaldo DEMO-F02; DEMO-C05 muestra el linaje con v1 histórica («Control documental») y v2 vigente («Revisión de contratos») en ese orden; DEMO-C03 muestra el aviso de conflicto de «alcance»; una persona sin cargo (DEMO-007) se abre sin error; id=999 da 404. Al terminar, indica archivo y líneas donde se cumplen INV-2, INV-4 e INV-6. No hagas commit.
 ~~~~
 
@@ -248,14 +248,14 @@ Revisa, sin modificar ningún archivo, que cada invariante del steering (INV-1 a
 ### Corrección C4
 
 ~~~~text
-Corrige solo database/schema.sql y declara el cambio como enmienda E14 en design.md (Data Models 2.2, filas INV-5 e INV-8). No toques tablas, columnas, restricciones existentes, la semilla ni la aplicación.\
-\
-Agrega, dentro del bloque DELIMITER $$ existente y con comentarios «INV-5 / R-04» o «INV-8 / Documento 3 §3.3» según corresponda:\
-\
-1\. trg_fuente_protege_procedencia, BEFORE UPDATE ON fuente: SIGNAL SQLSTATE '45000' si cambia es_oficial_cliente o es_simulada y existe alguna afirmación (en afirmacion o en afirmacion_respaldo) que use esa fuente. Mensaje: 'No se puede cambiar la procedencia de una fuente con afirmaciones'.\
-2\. trg_persona_valida_procedencia_ins y trg_persona_valida_procedencia_upd, BEFORE INSERT y BEFORE UPDATE ON persona: si es_simulada = 0, la fuente_nombre_id debe existir con es_oficial_cliente = 1 y es_simulada = 0; si no, SIGNAL con 'Una persona real requiere una fuente oficial del cliente'.\
-3\. trg_respaldo_valida_procedencia, BEFORE INSERT ON afirmacion_respaldo: si la afirmación es sobre un cargo con es_simulado = 1 o una persona con es_simulada = 1, la fuente de respaldo debe tener es_simulada = 1; si no, SIGNAL con 'Un sujeto simulado solo admite fuentes simuladas'.\
-\
+Corrige solo database/schema.sql y declara el cambio como enmienda E14 en design.md (Data Models 2.2, filas INV-5 e INV-8). No toques tablas, columnas, restricciones existentes, la semilla ni la aplicación.
+
+Agrega, dentro del bloque DELIMITER $$ existente y con comentarios «INV-5 / R-04» o «INV-8 / Documento 3 §3.3» según corresponda:
+
+1. trg_fuente_protege_procedencia, BEFORE UPDATE ON fuente: SIGNAL SQLSTATE '45000' si cambia es_oficial_cliente o es_simulada y existe alguna afirmación (en afirmacion o en afirmacion_respaldo) que use esa fuente. Mensaje: 'No se puede cambiar la procedencia de una fuente con afirmaciones'.
+2. trg_persona_valida_procedencia_ins y trg_persona_valida_procedencia_upd, BEFORE INSERT y BEFORE UPDATE ON persona: si es_simulada = 0, la fuente_nombre_id debe existir con es_oficial_cliente = 1 y es_simulada = 0; si no, SIGNAL con 'Una persona real requiere una fuente oficial del cliente'.
+3. trg_respaldo_valida_procedencia, BEFORE INSERT ON afirmacion_respaldo: si la afirmación es sobre un cargo con es_simulado = 1 o una persona con es_simulada = 1, la fuente de respaldo debe tener es_simulada = 1; si no, SIGNAL con 'Un sujeto simulado solo admite fuentes simuladas'.
+
 Pruébalo con mysql.exe en una base temporal con schema.sql y seed.sql: la importación no da errores y quedan 25 afirmaciones; UPDATE fuente SET es_oficial_cliente = 0 WHERE id = 1 da 1644; una persona con es_simulada = 0 y fuente_nombre_id de DEMO-F01 da 1644; INSERT INTO afirmacion_respaldo (afirmacion_id, fuente_id) VALUES (5, 1) da 1644; y siguen igual el 1048 de V1, el 1644 de UPDATE y DELETE sobre afirmacion, y el 1644 de confirmado_cliente con fuente no oficial. Borra la base temporal. Muéstrame solo los triggers nuevos y la línea de E14. No hagas commit.
 ~~~~
 
@@ -268,15 +268,15 @@ Actualiza README.md manteniendo su formato y lo que ya está bien: cambia «Entr
 ### Corrección C5
 
 ~~~~text
-Corrige solo README.md. No cambies su estructura, sus secciones ni ninguna otra línea fuera de estas:\
-\
-1\. Línea de bitacora-dia3.md en «Documentos del repositorio»: reemplaza «bitácora del Día 3, pendiente de incorporación.» por «bitácora del Día 3: prompts, tres explicaciones, tareas, enmiendas y fuentes oficiales.»\
-2\. «Instalación (Día 3)», paso 2: agrega al final «Con XAMPP, clona en C:\xampp\htdocs; la URL local es la misma.»\
-3\. «Instalación (Día 3)», paso 4: reemplaza «user y password con las credenciales de MySQL de tu instalación» por «user y password con tus credenciales de MySQL (en Laragon y XAMPP, por defecto: usuario root y contraseña vacía)». Agrega al final: «app/config.php no se sube al repositorio.»\
-4\. «Pruebas en vivo»: en el párrafo de introducción, reemplaza «Usa una copia nueva de la semilla si necesitas repetir esa prueba.» por «Para repetir las pruebas, vuelve a importar database/schema.sql y después database/seed.sql.»\
-5\. Fila V1, columna «Qué hacer»: reemplaza «Ejecuta también el INSERT de abajo en una copia de prueba con el cliente MySQL de Laragon.» por «Después, en phpMyAdmin (pestaña SQL, base preverix), ejecuta el INSERT de abajo.» En la columna «Qué debe verse», reemplaza «MySQL devuelve el error 1048 en el intento directo.» por «phpMyAdmin muestra #1048 - Column 'fuente_id' cannot be null y no se guarda nada.»\
-6\. La línea bajo «Consulta SQL de V1»: reemplaza «Ejecútala con la base de prueba seleccionada.» por «Ejecútala en phpMyAdmin con la base preverix seleccionada: la base la rechaza y no guarda nada.»\
-\
+Corrige solo README.md. No cambies su estructura, sus secciones ni ninguna otra línea fuera de estas:
+
+1. Línea de bitacora-dia3.md en «Documentos del repositorio»: reemplaza «bitácora del Día 3, pendiente de incorporación.» por «bitácora del Día 3: prompts, tres explicaciones, tareas, enmiendas y fuentes oficiales.»
+2. «Instalación (Día 3)», paso 2: agrega al final «Con XAMPP, clona en C:\xampp\htdocs; la URL local es la misma.»
+3. «Instalación (Día 3)», paso 4: reemplaza «user y password con las credenciales de MySQL de tu instalación» por «user y password con tus credenciales de MySQL (en Laragon y XAMPP, por defecto: usuario root y contraseña vacía)». Agrega al final: «app/config.php no se sube al repositorio.»
+4. «Pruebas en vivo»: en el párrafo de introducción, reemplaza «Usa una copia nueva de la semilla si necesitas repetir esa prueba.» por «Para repetir las pruebas, vuelve a importar database/schema.sql y después database/seed.sql.»
+5. Fila V1, columna «Qué hacer»: reemplaza «Ejecuta también el INSERT de abajo en una copia de prueba con el cliente MySQL de Laragon.» por «Después, en phpMyAdmin (pestaña SQL, base preverix), ejecuta el INSERT de abajo.» En la columna «Qué debe verse», reemplaza «MySQL devuelve el error 1048 en el intento directo.» por «phpMyAdmin muestra #1048 - Column 'fuente_id' cannot be null y no se guarda nada.»
+6. La línea bajo «Consulta SQL de V1»: reemplaza «Ejecútala con la base de prueba seleccionada.» por «Ejecútala en phpMyAdmin con la base preverix seleccionada: la base la rechaza y no guarda nada.»
+
 Muéstrame el README completo. No hagas commit.
 ~~~~
 

@@ -92,3 +92,42 @@ function insigniaSimulado(?string $codigo): string
 {
     return str_starts_with($codigo ?? '', 'DEMO-') ? '<span class="pildora simulado">Simulado</span>' : '';
 }
+
+function etiquetaAtributo(string $atributo): string
+{
+    $etiquetas = [
+        'titulo_original' => 'Título original',
+        'razon_social' => 'Razón social',
+        'tipo_operacion' => 'Tipo de operación',
+        'proceso_evaluacion_proveedores' => 'Proceso de evaluación de proveedores',
+        'autoridad_compra' => 'Autoridad de compra',
+        'tipo_sede' => 'Tipo de sede',
+        'idioma_titulo' => 'Idioma del título',
+        'titulo_traducido' => 'Traducción del título',
+        'fecha_dato' => 'Fecha del dato',
+        'fecha_consulta' => 'Fecha de consulta',
+    ];
+    $palabras = preg_split('/[\s_]+/u', trim($atributo), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $clave = strtolower(implode('_', $palabras));
+    if (isset($etiquetas[$clave])) {
+        return $etiquetas[$clave];
+    }
+
+    $acentos = [
+        'ambito' => 'ámbito', 'area' => 'área', 'categoria' => 'categoría', 'codigo' => 'código',
+        'descripcion' => 'descripción', 'evaluacion' => 'evaluación', 'funcion' => 'función',
+        'homologacion' => 'homologación', 'identificacion' => 'identificación',
+        'organizacion' => 'organización', 'operacion' => 'operación', 'pais' => 'país',
+        'razon' => 'razón', 'relacion' => 'relación', 'situacion' => 'situación',
+        'telefono' => 'teléfono', 'titulo' => 'título', 'traduccion' => 'traducción', 'ubicacion' => 'ubicación',
+    ];
+    $texto = implode(' ', array_map(static fn(string $palabra): string => $acentos[strtolower($palabra)] ?? $palabra, $palabras));
+    return preg_replace_callback('/^\p{Ll}/u', static fn(array $letra): string => ucfirst(strtr($letra[0], [
+        'á' => 'Á', 'é' => 'É', 'í' => 'Í', 'ó' => 'Ó', 'ú' => 'Ú', 'ü' => 'Ü', 'ñ' => 'Ñ',
+    ])), $texto) ?? $texto;
+}
+
+function datoDocumentado(?string $valor): string
+{
+    return trim($valor ?? '') === '' ? '<span class="no-documentada">— no documentada</span>' : e($valor);
+}

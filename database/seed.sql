@@ -1,6 +1,6 @@
 SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'; -- E7
 USE preverix;
-
+SET NAMES utf8mb4;
 -- E6: importar después de schema.sql en una base vacía.
 START TRANSACTION;
 
