@@ -3,7 +3,7 @@
 **Ruta B:** el agente vive en el chat de Copilot de VS Code y consulta el MCP de solo lectura. El JSON se importa y revisa en la aplicación antes de que PHP escriba acciones pendientes. Se reutiliza el MCP del Día 4 y se evita integrar una segunda interfaz de chat.
 
 ## Prompt estratega
-La primera versión está en [estratega_v1.md](../prompts/estratega_v1.md). Su propósito es proponer una ruta comercial con citas comprobables. Define las cuatro herramientas, las siete reglas del Documento 5 y el contrato JSON. Ante evidencia pendiente exige verificación y reserva la aceptación para la aplicación. No hay versiones anteriores ni una crítica independiente registrada.
+La primera versión está en [estratega_v1.md](../prompts/estratega_v1.md). Su propósito es proponer una ruta comercial con citas comprobables. Define las cuatro herramientas, las siete reglas del Documento 5 y el contrato JSON. Ante evidencia pendiente exige verificación y reserva la aceptación para la aplicación. La primera respuesta de A4 mencionó un nombre simulado y dejó implícita la verificación. Se aplicó una precisión en el mismo chat y se conservó como [v2](../prompts/estratega_v2.md). La nueva respuesta omitió el nombre y propuso verificar. No hubo crítica independiente.
 
 ## Reglas en código
 - Auditor: `database/dia5.sql`, vista `v_auditoria_dia5` (CASE), y `app/servicios/AuditorDia5.php`, `ejecutar` y `resultado`. Clasifica sin llamar a un modelo. Cada modo A2 revierte la transacción.
@@ -47,3 +47,9 @@ Se importó el flujo, se ejecutó por CLI y se volvió a exportar. Se conservaro
 La revisión automática bloqueó inicialmente la transmisión externa. La usuaria autorizó expresamente enviar a Groq celdas, conteos, vacíos, motivos, tareas y consultas. La primera ejecución reveló una generalización ambigua. Se ajustó exclusivamente la instrucción del resumidor en ClienteIA::resumirAuditoria y repitió el flujo. Se conservaron ambos informes. El último es el recomendado para la demostración. Los resultados detallados están en pruebas-dia5.md.
 
 El commit local 27f2753 conserva la integración inicial. Antes de publicar, contrastar la entrega con las pruebas y el video.
+
+## Cierre de Ruta B
+
+Se ejecutaron A3, A4 y A5 en GitHub Copilot, modo Agent. Las preguntas, respuestas, herramientas y el enlace al JSON están en pruebas-dia5.md. El primer intento en el panel equivocado de VS Code quedó excluido de la evaluación. Se usó la conversación de Copilot para toda la evidencia de Ruta B.
+
+Antes de aceptar el plan se generó otro respaldo privado. Con autorización expresa del equipo se registró el plan 1 mediante el formulario. Las seis acciones quedaron pendientes con sus citas y se conservó la semilla. El reporte definitivo sustituyó al ejemplo DEMO. Se ajustaron las columnas impresas y se revisó el PDF de una página. Queda la demostración en video.

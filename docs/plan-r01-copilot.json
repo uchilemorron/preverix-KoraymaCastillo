@@ -1,0 +1,87 @@
+{
+  "plan_r01": [
+    {
+      "paso": 1,
+      "accion": "Registro: verificar en el portal si FRP/PRFV requiere alta y qué datos solicita.",
+      "cargo_o_canal": "https://www.lasbambas.com/index.php/proveedores-registro-de-proveedores",
+      "pertinencia": "alta",
+      "confianza": "confirmado_cliente",
+      "afirmaciones_citadas": [
+        "AF-3"
+      ],
+      "es_verificacion": true,
+      "simulado": false
+    },
+    {
+      "paso": 2,
+      "accion": "Categoría: verificar si existe una categoría aplicable a rejillas, plataformas y tuberías FRP/PRFV.",
+      "cargo_o_canal": "https://www.lasbambas.com/index.php/proveedores-registro-de-proveedores",
+      "pertinencia": "alta",
+      "confianza": "confirmado_cliente",
+      "afirmaciones_citadas": [
+        "AF-3"
+      ],
+      "es_verificacion": true,
+      "simulado": false
+    },
+    {
+      "paso": 3,
+      "accion": "Interlocutor: verificar si el portal indica una vía institucional para identificar quién atiende consultas de proveedores.",
+      "cargo_o_canal": "https://www.lasbambas.com/index.php/proveedores-registro-de-proveedores",
+      "pertinencia": "alta",
+      "confianza": "confirmado_cliente",
+      "afirmaciones_citadas": [
+        "AF-3"
+      ],
+      "es_verificacion": true,
+      "simulado": false
+    },
+    {
+      "paso": 4,
+      "accion": "Presentación: verificar si el canal solicita información técnica FRP/PRFV y qué formato requiere.",
+      "cargo_o_canal": "https://www.lasbambas.com/index.php/proveedores-registro-de-proveedores",
+      "pertinencia": "media",
+      "confianza": "confirmado_cliente",
+      "afirmaciones_citadas": [
+        "AF-3"
+      ],
+      "es_verificacion": true,
+      "simulado": false
+    },
+    {
+      "paso": 5,
+      "accion": "Evaluación: verificar si sigue vigente la homologación y cuáles son sus requisitos para esta oferta.",
+      "cargo_o_canal": "https://www.lasbambas.com/index.php/proveedores-registro-de-proveedores",
+      "pertinencia": "alta",
+      "confianza": "confirmado_cliente",
+      "afirmaciones_citadas": [
+        "AF-3"
+      ],
+      "es_verificacion": true,
+      "simulado": false
+    },
+    {
+      "paso": 6,
+      "accion": "Solicitud de cotización: verificar si existe una vía oficial para recibir una eventual RFQ y qué condiciones aplican.",
+      "cargo_o_canal": "https://www.lasbambas.com/index.php/proveedores-registro-de-proveedores",
+      "pertinencia": "alta",
+      "confianza": "confirmado_cliente",
+      "afirmaciones_citadas": [
+        "AF-3"
+      ],
+      "es_verificacion": true,
+      "simulado": false
+    }
+  ],
+  "vacios_que_limitan_el_plan": [
+    "Celda 2 (compras_bienes, jefatura_superintendencia): Falta evidencia confirmada o corroborada con vigencia acreditada.",
+    "Celda 3 (compras_bienes, profesional): Falta evidencia confirmada o corroborada con vigencia acreditada.",
+    "Celda 8 (materiales_almacenes, jefatura_superintendencia): Falta evidencia confirmada o corroborada con vigencia acreditada.",
+    "Celda 5 (contratos, jefatura_superintendencia): Falta evidencia confirmada o corroborada con vigencia acreditada.",
+    "Celda 6 (contratos, profesional): Falta evidencia confirmada o corroborada con vigencia acreditada.",
+    "Celda 9 (materiales_almacenes, profesional): Falta evidencia confirmada o corroborada con vigencia acreditada.",
+    "Celda 4 (contratos, gerencia): Falta evidencia confirmada o corroborada con vigencia acreditada.",
+    "Celda 7 (materiales_almacenes, gerencia): Falta evidencia confirmada o corroborada con vigencia acreditada."
+  ],
+  "advertencia": "El plan no garantiza una solicitud de cotización."
+}

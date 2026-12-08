@@ -116,6 +116,6 @@ Si ya tienes el Día 4 instalado, **haz copia de seguridad** y ejecuta solo `dat
 - Pruebas aisladas: `php tests/dia5.php`. [Pruebas](docs/pruebas-dia5.md) · [Bitácora](docs/bitacora-dia5.md).
 ## Comprobación local del Día 5
 
-Consulta la [guía de entrega](docs/entrega-dia5.md) y los resultados en [pruebas-dia5.md](docs/pruebas-dia5.md). Ambos botones A2 revierten sus inserciones. El PDF marcado DEMO sirve para revisar la impresión y debe reemplazarse después de aceptar el plan de Copilot.
+Consulta la [guía de entrega](docs/entrega-dia5.md) y los resultados en [pruebas-dia5.md](docs/pruebas-dia5.md). Ambos botones A2 revierten sus inserciones. El [estratega vigente](prompts/estratega_v2.md) y el [reporte del plan aceptado](docs/reporte-r01.pdf) están versionados.
 
 El flujo manual lee el auditor. Si hay cero vacíos, la salida falsa del IF conserva el mensaje de cierre en la ejecución y termina sin llamar al modelo. Con vacíos, el adaptador vuelve a consultar la auditoría y exige que coincida antes de enviarla al proveedor configurado. El informe se guarda localmente. Mantén la aplicación y n8n en un entorno local de confianza.

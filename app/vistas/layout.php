@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($datos['titulo']) ?> · PREVERIX</title>
-    <link rel="stylesheet" href="./assets/css/app.css?v=6">
+    <link rel="stylesheet" href="./assets/css/app.css?v=7">
 </head>
 <body>
     <a class="saltar" href="#contenido">Ir al contenido</a>

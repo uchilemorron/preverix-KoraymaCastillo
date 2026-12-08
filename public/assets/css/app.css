@@ -840,3 +840,4 @@ dt .detalle-nota {
  .r01-papel p,.encabezado-pagina p{margin:5pt 0;font:9pt/1.25 Arial}
 }
 @media print{body:has(.r01-papel){padding:0;margin:0}main:has(.r01-papel) .encabezado-pagina{padding:10pt;min-height:0;box-shadow:none}main:has(.r01-papel) h1{margin:0}}
+@media print{.r01-papel>table{table-layout:fixed}.r01-papel>table th:nth-child(1){width:48%}.r01-papel>table th:nth-child(2){width:16%}.r01-papel>table th:nth-child(3){width:15%}.r01-papel>table th:nth-child(4){width:8%}.r01-papel>table th:nth-child(5){width:13%}.r01-papel>table th{letter-spacing:normal;font-size:8pt}}

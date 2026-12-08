@@ -1,21 +1,10 @@
 # Entrega personal · Día 5 · Ruta B
 
-1. La versión inicial está en `prompts/estratega_v1.md`. Revisa sus siete reglas y registra cualquier cambio posterior.
-2. En VS Code abre la carpeta del proyecto, reinicia el servidor en `.vscode/mcp.json` y abre Copilot en modo Agent. Para la demostración habilita únicamente las cuatro herramientas PREVERIX. Usa tu archivo como contexto. Haz A3, las dos preguntas A4 y A5. Copia las respuestas y llamadas reales en pruebas-dia5.md.
-3. En [Importar plan](http://localhost/preverix-KoraymaCastillo/public/?r=plan) pega el JSON, valida y revisa las citas y los seis hitos. Acepta solo si estás conforme. En el reporte imprime en A4 sin encabezados del navegador y reemplaza el PDF DEMO en docs. Comprueba que todo sea legible.
-4. Abre [n8n local](http://localhost:5678/). Si solicita el alta inicial, crea tú la cuenta local y conserva la contraseña en privado. En el flujo PREVERIX abre Executions para consultar las dos ejecuciones por CLI. Para el video ejecuta el flujo desde el editor y comprueba el nuevo número en [Informes](http://localhost/preverix-KoraymaCastillo/public/?r=informes). Cada ejecución con vacíos consume una llamada a Groq.
-5. Completa los corchetes y actualiza los veredictos. Revisa el estado de Git y que no aparezcan secretos. Desde PowerShell, una línea por vez, después de completar los archivos:
+Las pruebas están documentadas. La versión vigente es `prompts/estratega_v2.md`. El plan 1 ya está aceptado y el PDF corresponde a ese plan. Para repetir la demostración utiliza el mismo JSON de `docs/plan-r01-copilot.json`. La huella evita duplicar una propuesta idéntica. Revisa cualquier propuesta diferente antes de aceptarla.
 
-```powershell
-git status --short
-git add -- prompts/estratega_v1.md docs/bitacora-dia5.md docs/pruebas-dia5.md docs/reporte-r01.pdf
-git diff --cached --stat
-git commit -m "Completar evidencia personal de PREVERIX Día 5"
-git push origin main
-git log -1 --oneline
-```
+Abre [Auditoría](http://localhost/preverix-KoraymaCastillo/public/?r=auditoria), el chat de Copilot «evaluación para solicitud de cotización FRP», [Importar plan](http://localhost/preverix-KoraymaCastillo/public/?r=plan), [Reporte](http://localhost/preverix-KoraymaCastillo/public/?r=reporte), [n8n](http://localhost:5678/) e [Informes](http://localhost/preverix-KoraymaCastillo/public/?r=informes). Si n8n solicita configurar la cuenta local, hazlo en privado. Una nueva ejecución con vacíos consume una llamada a Groq y guarda otro informe.
 
-Incluye también cualquier versión posterior que hayas escrito. Comprueba en el repositorio remoto que el último commit esté publicado antes de compartir el video.
+Comprueba el último commit con `git log -1 --oneline` y verifica que esté publicado en el repositorio antes de compartir el video.
 
 ## Guion para una toma continua con voz
 
