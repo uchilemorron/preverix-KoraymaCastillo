@@ -18,7 +18,7 @@ Comprueba el último commit con `git log -1 --oneline` y verifica que esté publ
 
 Ensaya con las pestañas preparadas. No muestres claves, configuración privada ni datos personales. Sin cortes, montajes ni diapositivas.
 
-**Título** «D5 · Korayma Castillo · Agentes PREVERIX». En la descripción incluye el enlace al repositorio y Ruta B. Publica un solo video en Padlet o comparte un enlace accesible de YouTube no listado o Drive. Compruébalo en incógnito. La guía fija las 22:00 como límite.
+**Título** «D5 · Korayma Castillo · Agentes PREVERIX». Descripción sugerida para la publicación · Ruta B · https://github.com/uchilemorron/preverix-KoraymaCastillo Publica un solo video en Padlet o comparte un enlace accesible de YouTube no listado o Drive. Compruébalo en incógnito. La guía fija las 22:00 como límite.
 
 ## Volver a iniciar n8n si se cerró
 

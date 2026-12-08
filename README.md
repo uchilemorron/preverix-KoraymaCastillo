@@ -1,10 +1,18 @@
-# PREVERIX · Especificación del PMV
+# PREVERIX · Día 5 · Agentes y orquestación
 
 - Equipo: preverix-KoraymaCastillo
 - Integrante: Castillo Canales Korayma Anais (GitHub: uchilemorron)
 - Curso: Inteligencia Artificial (ISES240605) · Escuela Profesional de Ingeniería de Sistemas · Universidad Nacional de Cañete · VI ciclo · 2026-II
 - Docente: Dra. Amanda Durán Carhuamaca
-- Entrega: Reto PREVERIX · Día 3 · Base de evidencias y aplicación núcleo
+- Entrega del Día 5 · Ruta B con GitHub Copilot, MCP y n8n
+
+## Evidencias del Día 5
+
+[Pruebas A1–A5 y transcripciones](docs/pruebas-dia5.md) · [Bitácora](docs/bitacora-dia5.md) · [Reporte R01 en PDF](docs/reporte-r01.pdf)
+
+- Estratega [v1](prompts/estratega_v1.md) y [v2 vigente](prompts/estratega_v2.md).
+- [Servidor MCP de lectura](mcp/README.md) y [flujo de auditoría n8n](n8n/flujo_auditoria.json).
+- [Plan propuesto por Copilot](docs/plan-r01-copilot.json). El PDF corresponde a la ejecución documentada. Una instalación nueva empieza con la semilla, sin los planes ni los informes de la demostración.
 
 ## Resumen del PMV
 
@@ -12,16 +20,16 @@
 2. Registra cargos, personas simuladas (DEMO-), vínculos, afirmaciones y fuentes por separado; ningún dato se guarda sin fuente.
 3. Un extractor con IA convierte el texto de fuentes oficiales en afirmaciones JSON que una persona revisa antes de guardarlas.
 4. Un auditor compara la matriz de investigación (compras de bienes, contratos, materiales y almacenes) con la evidencia y declara los vacíos.
-5. Un agente estratega propone el plan R01 para recibir una primera solicitud de cotización por vía oficial y lo exporta en PDF, sin contactar a la empresa.
+5. Un agente estratega propone el plan R01 para recibir una primera solicitud de cotización por el canal oficial registrado. La persona revisa el JSON, acepta el plan en la aplicación y exporta el reporte desde el navegador. No se contacta a la empresa.
 
-El Día 3 incluye el expediente, el directorio, el detalle con evidencia y el registro y corrección de afirmaciones. Los componentes de IA quedan para los días siguientes.
+El auditor y el validador del plan se ejecutan en código. El modelo consulta evidencias por MCP y propone acciones. En el flujo de n8n, el modelo resume los vacíos ya calculados.
 
 ## Stack
 
 | Capa | Tecnología |
 |---|---|
 | Aplicación web | PHP y MySQL sobre Laragon (autorizado en lugar de XAMPP); HTML, CSS y JavaScript sin frameworks |
-| Inteligencia artificial | API de Gemini con salida estructurada en JSON |
+| Inteligencia artificial | Gemini o Groq para extracción y resumen. Copilot en VS Code para la Ruta B |
 | Acceso del agente a los datos | Servidor MCP en Python, de solo lectura |
 | Orquestación | n8n |
 | Versiones y diagramas | GitHub; diagramas en Mermaid |
@@ -55,15 +63,18 @@ Base de datos y documentación:
 
 ## Seguridad
 
-La aplicación lee las credenciales de MySQL desde `app/config.php`, excluido en [.gitignore](.gitignore). Se versiona solamente [app/config.example.php](app/config.example.php), sin valores reales. `.env` también está excluido y queda reservado para n8n y MCP en días posteriores. Apache restringe el acceso web a `public/` mediante [.htaccess](.htaccess).
+La aplicación lee las credenciales de MySQL desde `app/config.php`, excluido en [.gitignore](.gitignore). Se versiona solamente [app/config.example.php](app/config.example.php), sin valores reales. `.env` también está excluido y contiene la configuración local del proveedor y del lector MCP. Apache restringe el acceso web a `public/` mediante [.htaccess](.htaccess).
 
-## Instalación (Día 3)
+## Instalación del Día 5
 
-1. Inicia Laragon con PHP 8 y MySQL 8. Apache debe escuchar en el puerto 80 y MySQL en el 3306.
+**Si ya tienes datos, respalda la base antes de migrar.** Si la base ya tiene el Día 4, aplica únicamente `database/dia5.sql` una vez. Si ya tiene el Día 5, omite las importaciones. Ejecutar `schema.sql` elimina las tablas existentes.
+
+1. Inicia Laragon con PHP 8.1 o posterior, PDO MySQL, cURL y MySQL 8. Apache debe escuchar en el puerto 80 y MySQL en el 3306.
 2. Clona el repositorio en `C:\laragon\www`. Usa `preverix-KoraymaCastillo` como nombre de carpeta para que coincida con la URL local. Con XAMPP, clona en `C:\xampp\htdocs`; la URL local es la misma.
-3. En phpMyAdmin, importa primero [database/schema.sql](database/schema.sql) y después [database/seed.sql](database/seed.sql), una sola vez y en ese orden. El esquema crea la base `preverix` y recrea sus tablas si ya existían.
-4. Copia `app/config.example.php` a `app/config.php`. Completa `host` con `localhost`, `port` con `3306`, `database` con `preverix` y `user` y `password` con tus credenciales de MySQL (en Laragon y XAMPP, por defecto: usuario `root` y contraseña vacía). `app/config.php` no se sube al repositorio.
-5. Abre [PREVERIX en Laragon](http://localhost/preverix-KoraymaCastillo/public/). El inicio muestra los conteos de las tablas principales.
+3. Solo en una instalación nueva, importa en orden [schema.sql](database/schema.sql), [seed.sql](database/seed.sql), [dia4.sql](database/dia4.sql) y [dia5.sql](database/dia5.sql).
+4. Si faltan, crea `app/config.php` y `.env` a partir de sus plantillas. Configura la conexión de PHP, el proveedor de IA y el lector siguiendo la [guía MCP](mcp/README.md). Conserva los valores privados fuera de Git. Reinicia MCP en VS Code y comprueba sus cuatro herramientas.
+5. Abre [PREVERIX en Laragon](http://localhost/preverix-KoraymaCastillo/public/). En Copilot, modo Agent, usa el estratega v2 y habilita únicamente las herramientas PREVERIX. Revisa la propuesta en Importar plan antes de aceptarla.
+6. Para reproducir la orquestación, usa n8n local (se probó 2.50.8 con Node 24.11.0). Importa el JSON del flujo si aún no existe en tu perfil. Al ejecutarlo con vacíos, el adaptador envía la auditoría al proveedor configurado y guarda su resumen en Informes. Revisa los datos antes de ejecutar.
 
 ## Pantallas
 
@@ -74,10 +85,15 @@ La aplicación lee las credenciales de MySQL desde `app/config.php`, excluido en
 | P3 · Detalle con evidencia | `?r=detalle` | Seleccionar un cargo o persona y consultar sus fuentes, fechas e historial. Para abrir un registro directamente, añade `&tipo=cargo&id=N` o `&tipo=persona&id=N`. |
 | P4 · Evidencias | `?r=evidencias` | Registrar afirmaciones. Añade `&corregir=N` para crear una nueva versión de una afirmación vigente. |
 | Rechazos | `?r=rechazos` | Consultar los intentos de guardado rechazados, del más reciente al más antiguo. |
+| Extraer | `?r=extraer` | Revisar propuestas de extracción. |
+| Auditoría y mapa | `?r=auditoria` | Revisar nueve celdas y simular A2. |
+| Importar plan | `?r=plan` | Validar el JSON y decidir si se acepta. |
+| Reporte R01 | `?r=reporte` | Consultar el último plan y exportar el PDF. |
+| Informes | `?r=informes` | Consultar los resúmenes guardados. |
 
-## Pruebas en vivo (V1–V5)
+## Pruebas históricas del Día 3 (V1–V5)
 
-Las URL e identificadores corresponden a una carga nueva de la semilla. V4 deja la v1 como histórica. Para repetir las pruebas, vuelve a importar `database/schema.sql` y después `database/seed.sql`.
+Las URL e identificadores corresponden a una carga nueva de la semilla. V4 deja la v1 como histórica. Para repetirlas desde cero utiliza una instancia de prueba aislada. Nunca reinstales el esquema sobre la base de trabajo.
 
 | Prueba | Qué hacer | Qué debe verse |
 |---|---|---|
@@ -103,19 +119,15 @@ INSERT INTO afirmacion (
 
 Los registros con código `DEMO-` son simulados y la aplicación los identifica con la etiqueta «Simulado». Los únicos datos reales de la semilla corresponden a Minera Las Bambas S.A. y a sus tres fuentes oficiales. La semilla contiene únicamente personas ficticias y carece de correos electrónicos y teléfonos.
 
-## Día 5 · Ruta B
+## Verificación local
 
-Si ya tienes el Día 4 instalado, **haz copia de seguridad** y ejecuta solo `database/dia5.sql` una vez. Para una instalación desde cero: `schema.sql`, `seed.sql`, `dia4.sql`, `dia5.sql`; el esquema elimina datos previos. Conserva tu `.env`, `app/config.php` y `.vscode/mcp.json` locales.
+Con Laragon activo y las dependencias de Python instaladas, ejecuta desde la raíz:
 
-- Auditoría y mapa: `?r=auditoria`.
-- Importar plan: `?r=plan`.
-- Reporte R01: `?r=reporte` (guardar como `docs/reporte-r01.pdf`).
-- Informes: `?r=informes`.
-- MCP: detener y reiniciar `mcp/servidor.py` en VS Code; herramientas `buscar_cargos`, `ver_afirmaciones`, `ver_vacios`, `ver_expediente`.
-- n8n local: importar `n8n/flujo_auditoria.json` (sin claves), ejecutar manualmente. Los tres endpoints están bajo `public/api/`; usan la configuración local de PHP. Si el proveedor falla, revisar la API y el `.env` sin mostrar secretos.
-- Pruebas aisladas: `php tests/dia5.php`. [Pruebas](docs/pruebas-dia5.md) · [Bitácora](docs/bitacora-dia5.md).
-## Comprobación local del Día 5
+```powershell
+php tests/dia5.php
+php tests/dia5_estados.php
+php tests/dia5_plan.php
+python tests/dia5_local.py
+```
 
-Consulta la [guía de entrega](docs/entrega-dia5.md) y los resultados en [pruebas-dia5.md](docs/pruebas-dia5.md). Ambos botones A2 revierten sus inserciones. El [estratega vigente](prompts/estratega_v2.md) y el [reporte del plan aceptado](docs/reporte-r01.pdf) están versionados.
-
-El flujo manual lee el auditor. Si hay cero vacíos, la salida falsa del IF conserva el mensaje de cierre en la ejecución y termina sin llamar al modelo. Con vacíos, el adaptador vuelve a consultar la auditoría y exige que coincida antes de enviarla al proveedor configurado. El informe se guarda localmente. Mantén la aplicación y n8n en un entorno local de confianza.
+La prueba de aceptación usa tablas temporales. A2 revierte las inserciones de ambas simulaciones. Las cantidades de la demostración pueden variar con la evidencia disponible. Consulta la [guía de entrega](docs/entrega-dia5.md) para el video.

@@ -44,7 +44,7 @@ Se instaló n8n 2.50.8 con Node 24.11.0 fuera del repositorio, en un perfil inde
 
 Se importó el flujo, se ejecutó por CLI y se volvió a exportar. Se conservaron solo los campos portables, sin credenciales, identificadores del perfil ni datos de ejecución. Los nodos y conexiones exportados coinciden con el JSON del repositorio. El IF conserva el cierre en su salida falsa. La API local compara el JSON recibido con la auditoría actual antes de enviarlo a Groq.
 
-La revisión automática bloqueó inicialmente la transmisión externa. La usuaria autorizó expresamente enviar a Groq celdas, conteos, vacíos, motivos, tareas y consultas. La primera ejecución reveló una generalización ambigua. Se ajustó exclusivamente la instrucción del resumidor en ClienteIA::resumirAuditoria y repitió el flujo. Se conservaron ambos informes. El último es el recomendado para la demostración. Los resultados detallados están en pruebas-dia5.md.
+La revisión automática bloqueó inicialmente la transmisión externa. La usuaria autorizó expresamente enviar a Groq celdas, conteos, vacíos, motivos, tareas y consultas. La primera ejecución reveló una generalización ambigua. Se ajustó exclusivamente la instrucción del resumidor en ClienteIA::resumirAuditoria y se repitió el flujo. Se conservaron ambos informes. El último es el recomendado para la demostración. Los resultados detallados están en pruebas-dia5.md.
 
 El commit local 27f2753 conserva la integración inicial. Antes de publicar, contrastar la entrega con las pruebas y el video.
 
