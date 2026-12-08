@@ -42,3 +42,13 @@ Codex no redactó ni criticó el estratega. [Añadir la experiencia personal, ve
 - PHP 8.3.26, MySQL 8.4.3 y Python 3.14. Se corrigió la lectura de respuestas MCP que llegaban como texto JSON. Se corrigió el conflicto de alias en la prueba de tablas temporales y un error 503 causado por reutilizar una variable del mapa al imprimir.
 - El primer PDF ocupaba dos páginas. Se agruparon vacíos por motivo y familia y se ajustó la impresión. Se verificó visualmente una página A4 con Chrome y Poppler.
 - Los resultados y pendientes de A1 a A5 están en [pruebas](pruebas-dia5.md). El [guion](entrega-dia5.md) es una ayuda para grabar.
+
+## Cierre técnico de n8n
+
+Se instaló n8n 2.50.8 con Node 24.11.0 fuera del repositorio, en un perfil independiente. El editor escucha en 127.0.0.1 y la comprobación de salud respondió correctamente. La advertencia del ejecutor Python interno de n8n no afecta estos cinco nodos HTTP, manual e IF. El servidor MCP se probó con Python por separado.
+
+Se importó el flujo, se ejecutó por CLI y se volvió a exportar. Se conservaron solo los campos portables, sin credenciales, identificadores del perfil ni datos de ejecución. Los nodos y conexiones exportados coinciden con el JSON del repositorio. El IF conserva el cierre en su salida falsa. La API local compara el JSON recibido con la auditoría actual antes de enviarlo a Groq.
+
+La revisión automática bloqueó inicialmente la transmisión externa. La usuaria autorizó expresamente enviar a Groq celdas, conteos, vacíos, motivos, tareas y consultas. La primera ejecución reveló una generalización ambigua. Codex ajustó exclusivamente la instrucción del resumidor en ClienteIA::resumirAuditoria y repitió el flujo. Se conservaron ambos informes. El último es el recomendado para la demostración. Los resultados detallados están en pruebas-dia5.md.
+
+El commit local 27f2753 conserva la integración inicial. Falta incorporar el trabajo personal antes de publicar.

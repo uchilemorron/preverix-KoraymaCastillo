@@ -3,7 +3,8 @@
 1. Redacta y versiona personalmente `prompts/estratega_v1.md`. Contrasta tu texto con el encabezado y las siete reglas del Documento 5 §4.3. Registra tu proceso en la bitácora. Si solicitas crítica, copia la consulta y las observaciones.
 2. En VS Code abre la carpeta del proyecto, reinicia el servidor en `.vscode/mcp.json` y abre Copilot en modo Agent. Para la demostración habilita únicamente las cuatro herramientas PREVERIX. Usa tu archivo como contexto. Haz A3, las dos preguntas A4 y A5. Copia las respuestas y llamadas reales en pruebas-dia5.md.
 3. En [Importar plan](http://localhost/preverix-KoraymaCastillo/public/?r=plan) pega el JSON, valida y revisa las citas y los seis hitos. Acepta solo si estás conforme. En el reporte imprime en A4 sin encabezados del navegador y reemplaza el PDF DEMO en docs. Comprueba que todo sea legible.
-4. Completa los corchetes y actualiza los veredictos. Revisa el estado de Git y que no aparezcan secretos. Desde PowerShell, una línea por vez, después de completar los archivos:
+4. Abre [n8n local](http://localhost:5678/). Si solicita el alta inicial, crea tú la cuenta local y conserva la contraseña en privado. En el flujo PREVERIX abre Executions para consultar las dos ejecuciones por CLI. Para el video ejecuta el flujo desde el editor y comprueba el nuevo número en [Informes](http://localhost/preverix-KoraymaCastillo/public/?r=informes). Cada ejecución con vacíos consume una llamada a Groq.
+5. Completa los corchetes y actualiza los veredictos. Revisa el estado de Git y que no aparezcan secretos. Desde PowerShell, una línea por vez, después de completar los archivos:
 
 ```powershell
 git status --short
@@ -29,3 +30,16 @@ Incluye también cualquier versión posterior que hayas escrito. Comprueba en el
 Ensaya con las pestañas preparadas. No muestres claves, configuración privada ni datos personales. Sin cortes, montajes ni diapositivas.
 
 **Título** «D5 · Korayma Castillo · Agentes PREVERIX». En la descripción incluye el enlace al repositorio y Ruta B. Publica un solo video en Padlet o comparte un enlace accesible de YouTube no listado o Drive. Compruébalo en incógnito. La guía fija las 22:00 como límite.
+
+## Volver a iniciar n8n si se cerró
+
+En otra terminal PowerShell ejecuta estas líneas y deja abierta la ventana. Usan el perfil donde ya está importado el flujo. No hace falta importar de nuevo.
+
+```powershell
+$env:N8N_USER_FOLDER = "$HOME/preverix-tools/perfil"
+$env:N8N_LISTEN_ADDRESS = "127.0.0.1"
+$env:N8N_HOST = "localhost"
+$env:N8N_DIAGNOSTICS_ENABLED = "false"
+$env:GENERIC_TIMEZONE = "America/Cancun"
+& "$HOME/preverix-tools/node_modules/.bin/n8n.cmd" start
+```
