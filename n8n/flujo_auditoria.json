@@ -1,0 +1,159 @@
+{
+  "name": "PREVERIX - Auditoría Día 5",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6aa96764-4b51-4990-93d6-c0d5eabc29fd",
+      "name": "Iniciar auditoría",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1/preverix-KoraymaCastillo/public/api/auditoria.php",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "6a522db3-637f-4bd2-a29a-484927492123",
+      "name": "Consultar auditoría",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9d74e167-d96c-445f-a7fb-68c8d76d70ba",
+              "leftValue": "={{ $json.total_vacios }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d7932db8-f790-4857-abe0-975e5ccbc20b",
+      "name": "¿Hay vacíos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1/preverix-KoraymaCastillo/public/api/resumen.php",
+        "options": {
+          "timeout": 90000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "id": "45c36150-8c9a-49c4-aee3-4a8ccf3aba27",
+      "name": "Resumen IA (API local Gemini o Groq)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1/preverix-KoraymaCastillo/public/api/informe.php",
+        "options": {
+          "timeout": 90000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({resumen: $json.resumen}) }}"
+      },
+      "id": "33e13825-ceec-4021-8891-e44f07390a63",
+      "name": "Guardar informe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Iniciar auditoría": {
+      "main": [
+        [
+          {
+            "node": "Consultar auditoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar auditoría": {
+      "main": [
+        [
+          {
+            "node": "¿Hay vacíos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay vacíos?": {
+      "main": [
+        [
+          {
+            "node": "Resumen IA (API local Gemini o Groq)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Resumen IA (API local Gemini o Groq)": {
+      "main": [
+        [
+          {
+            "node": "Guardar informe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {}
+}

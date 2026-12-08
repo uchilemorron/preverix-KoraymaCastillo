@@ -102,3 +102,20 @@ INSERT INTO afirmacion (
 ## Datos
 
 Los registros con código `DEMO-` son simulados y la aplicación los identifica con la etiqueta «Simulado». Los únicos datos reales de la semilla corresponden a Minera Las Bambas S.A. y a sus tres fuentes oficiales. La semilla contiene únicamente personas ficticias y carece de correos electrónicos y teléfonos.
+
+## Día 5 · Ruta B
+
+Si ya tienes el Día 4 instalado, **haz copia de seguridad** y ejecuta solo `database/dia5.sql` una vez. Para una instalación desde cero: `schema.sql`, `seed.sql`, `dia4.sql`, `dia5.sql`; el esquema elimina datos previos. Conserva tu `.env`, `app/config.php` y `.vscode/mcp.json` locales.
+
+- Auditoría y mapa: `?r=auditoria`.
+- Importar plan: `?r=plan`.
+- Reporte R01: `?r=reporte` (guardar como `docs/reporte-r01.pdf`).
+- Informes: `?r=informes`.
+- MCP: detener y reiniciar `mcp/servidor.py` en VS Code; herramientas `buscar_cargos`, `ver_afirmaciones`, `ver_vacios`, `ver_expediente`.
+- n8n local: importar `n8n/flujo_auditoria.json` (sin claves), ejecutar manualmente. Los tres endpoints están bajo `public/api/`; usan la configuración local de PHP. Si el proveedor falla, revisar la API y el `.env` sin mostrar secretos.
+- Pruebas aisladas: `php tests/dia5.php`. [Pruebas](docs/pruebas-dia5.md) · [Bitácora](docs/bitacora-dia5.md).
+## Comprobación local del Día 5
+
+Consulta la [guía de entrega](docs/entrega-dia5.md) y los resultados en [pruebas-dia5.md](docs/pruebas-dia5.md). Ambos botones A2 revierten sus inserciones. El PDF marcado DEMO sirve para revisar la impresión y debe reemplazarse después de aceptar el plan de Copilot.
+
+El flujo manual lee el auditor. Si hay cero vacíos, la salida falsa del IF conserva el mensaje de cierre en la ejecución y termina sin llamar al modelo. Con vacíos, el adaptador vuelve a consultar la auditoría y exige que coincida antes de enviarla al proveedor configurado. El informe se guarda localmente. Mantén la aplicación y n8n en un entorno local de confianza.

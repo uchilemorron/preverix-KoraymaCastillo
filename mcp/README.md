@@ -41,3 +41,6 @@ Abrir el archivo y pulsar **Start** sobre `"preverix"`. En el chat de Copilot, e
 
 1. En el chat: «¿Qué cargos de la familia contratos no tienen titular? Usa la herramienta buscar_cargos.» Se ve la llamada a `buscar_cargos` con `familia = contratos` y `solo_sin_titular = true`.
 2. En la terminal: `python mcp/probar_insert.py`. Debe responder `INSERT rechazado: (1142, "INSERT command denied to user 'preverix_lector'@'localhost' …")`.
+
+## Día 5
+Importar `database/dia5.sql` y reiniciar el servidor en VS Code. Se exponen `ver_vacios()` (auditor determinista) y `ver_expediente()` (ficha, seis acciones base y evidencias oficiales) además de las dos herramientas del Día 4. Las citas son `AF-id` o `DEMO-AF-id`. Se conserva el usuario `preverix_lector` con SELECT únicamente; `python mcp/probar_insert.py` debe seguir rechazando INSERT.

@@ -1,0 +1,4 @@
+<section class="d5-box"><h2>Propuesta del agente (Copilot + MCP)</h2><p>Pega el JSON sin los delimitadores Markdown. La aplicación revisará los pasos y las citas antes de permitir la aceptación. El agente no escribe en la base.</p>
+<?php if($datos['error']):?><p role="alert" class="d5-error"><strong>Propuesta rechazada:</strong> <?=e($datos['error'])?></p><?php endif;?>
+<form method="post"><?=campoCsrf()?><label for="json">JSON del plan</label><textarea id="json" name="json" rows="13" required><?=e($datos['json'])?></textarea><button name="modo" value="validar">Validar propuesta</button></form></section>
+<?php if($datos['propuesta']):$propuesta=$datos['propuesta'];?><section class="d5-box"><h2>Propuesta válida · pendiente de aceptación</h2><?php require __DIR__.'/pasos.php';?><form method="post"><?=campoCsrf()?><input type="hidden" name="json" value="<?=e($datos['json'])?>"><button name="modo" value="aceptar">Aceptar plan</button></form></section><?php endif;?>

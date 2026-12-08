@@ -821,3 +821,22 @@ dt .detalle-nota {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
 }
+
+/* Día 5 */
+.d5-box{background:#fff;border:1px solid #dbe3e9;border-radius:12px;padding:1rem;margin:1rem 0;color:#172b37}
+.d5-box h2{margin:.2rem 0 .8rem}.d5-controls{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}.d5-matriz-scroll{overflow:auto}.d5-matriz{width:100%;border-collapse:separate;border-spacing:5px;min-width:580px}.d5-matriz td,.d5-matriz th{padding:.7rem;vertical-align:top;border-radius:8px}.d5-matriz td{min-width:145px;color:#182b35}.d5-matriz summary{cursor:pointer}.d5-matriz ul{margin:.6rem 0;padding-left:1.2rem}.d5-na{background:#e5e7eb}.d5-sin{background:#fbd9d8}.d5-sugerida{background:#fce6c5}.d5-parcial{background:#fff2bd}.d5-fuerte{background:#ccebd7}.d5-error{padding:1rem;border-left:4px solid #a62a2a;background:#fbe4e4}.d5-box textarea{width:100%;font-family:monospace}.d5-box td{overflow-wrap:anywhere}.d5-box table{font-size:.9rem}.d5-box article{white-space:normal}
+@media print{.cabecera,.saltar,.d5-no-print,button{display:none!important}.contenedor{width:100%;max-width:none;margin:0;padding:0}.d5-box{border:0;padding:0;margin:0}.d5-matriz{min-width:0;table-layout:fixed}.d5-matriz td,.d5-matriz th{padding:4px}.d5-box table{font-size:8pt}.d5-box h2{font-size:12pt}.d5-box h3{font-size:10pt}.d5-box p,.d5-box li{font-size:8pt;margin:3px 0}.d5-box tr{break-inside:avoid}.d5-box td,.d5-box th{padding:3px}.d5-box{print-color-adjust:exact;-webkit-print-color-adjust:exact}.tabla-contenedor,.d5-matriz-scroll{overflow:visible}.encabezado-pagina{margin:0}.encabezado-pagina h1{font-size:16pt}}
+.r01-papel{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body:has(.r01-papel){background:white;color:#163042;font:9pt/1.25 Arial,sans-serif}
+ main:has(.r01-papel) .d5-box{display:none}
+ .r01-papel{display:block;print-color-adjust:exact;overflow-wrap:anywhere}
+ .r01-papel h2{font:700 12pt Arial;margin:12pt 0 4pt;border-bottom:1px solid #87aeb5;padding-bottom:3pt}
+ .r01-papel table{width:100%;min-width:0;font:8.5pt/1.25 Arial}
+ .r01-papel th,.r01-papel td{min-width:0;padding:4pt;white-space:normal}
+ .r01-papel summary{display:block}
+ .r01-papel tr{break-inside:avoid}
+ .r01-papel p,.encabezado-pagina p{margin:5pt 0;font:9pt/1.25 Arial}
+}
+@media print{body:has(.r01-papel){padding:0;margin:0}main:has(.r01-papel) .encabezado-pagina{padding:10pt;min-height:0;box-shadow:none}main:has(.r01-papel) h1{margin:0}}

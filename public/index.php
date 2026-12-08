@@ -24,6 +24,10 @@ $menu = [
     'evidencias' => 'P4 Evidencias',
     'rechazos' => 'Rechazos',
     'extraer' => 'Extraer',
+    'auditoria' => 'Auditoría y mapa',
+    'plan' => 'Importar plan',
+    'reporte' => 'Reporte R01',
+    'informes' => 'Informes',
 ];
 $ruta = $_GET['r'] ?? null;
 $metodo = $_SERVER['REQUEST_METHOD'];
@@ -38,6 +42,24 @@ if ($ruta !== null && (!is_string($ruta) || !isset($menu[$ruta]))) {
 if ($metodo === 'POST' && !validarCsrf($_POST['csrf'] ?? null)) {
     http_response_code(403);
     render('aviso', $datos + ['titulo' => 'Solicitud rechazada', 'descripcion' => 'Vuelve a abrir la página antes de enviar el formulario.']);
+    return;
+}
+
+if (in_array($ruta, ['auditoria','plan','reporte','informes'], true)) {
+    require $raiz . '/config/Conexion.php';
+    require $raiz . '/app/servicios/AuditorDia5.php';
+    require $raiz . '/app/servicios/ValidadorPlanR01.php';
+    require $raiz . '/app/servicios/PlanR01.php';
+    require $raiz . '/app/controladores/Dia5Controlador.php';
+    try {
+        if (!in_array($metodo, ['GET','HEAD','POST'], true) || ($metodo === 'POST' && !in_array($ruta,['auditoria','plan'],true))) {
+            http_response_code(405); render('aviso',$datos + ['titulo'=>'Método no permitido','descripcion'=>'Usa el formulario correspondiente.']); return;
+        }
+        (new Dia5Controlador(Conexion::abrir()))->atender($datos,$ruta,$metodo === 'POST' ? $_POST : null);
+    } catch (Throwable $excepcion) {
+        error_log($excepcion->getMessage()); http_response_code(503);
+        render('aviso',$datos + ['titulo'=>'Día 5 no disponible','descripcion'=>'Comprueba MySQL y la importación de database/dia5.sql. Revisa el registro de errores local.']);
+    }
     return;
 }
 
