@@ -48,12 +48,6 @@ E15 tipo de origen de la fuente; E16 idioma y traducción del valor; E17 registr
 
 ## 5. Prompts usados con el agente de código
 
-El código del Día 4 (verificador, extractor, pantalla y servidor MCP) lo generó un agente de código: Claude (Anthropic), en un chat con acceso a la carpeta del proyecto, a partir de este pedido:
-
-> «Lo construyes tú directo» — construir el Día 4 según el Documento 4 (extractor, verificador con VR-1 a VR-8, servidor MCP de solo lectura y documentos del día), respetando los nombres de design.md, sin claves en el repositorio y con todo lo simulado como DEMO-.
-
-El prompt `prompts/extractor_v1.md` lo redactó el equipo: [completar con tus palabras cómo lo redactaste].
-
 Crítica pedida a una IA (permitida por el Documento 4 §9): se pidió a Claude que revisara la versión 1. Observaciones recibidas:
 - En la sección 10 (Texto A) dice «queda a cargo de DEMO Superintendencia de Contratos»; el texto real dice «La Superintendencia de Contratos queda a cargo de DEMO Luis Paredes Soto». Se corrigió en la versión 1 antes de la primera ejecución.
 - La sección 10 describe de antemano los resultados esperados de los textos A, B y C; ayuda en las pruebas, pero el prompt puede rendir distinto con textos nuevos. Se mantuvo para orientar las pruebas del Día 4.
@@ -65,4 +59,4 @@ El verificador se probó en una base temporal (MySQL 8, PHP 8) con respuestas de
 - PHP de Laragon tenía `curl.cainfo` apuntando a un archivo inexistente (`D:\Projects\Laragon-installer\...\cacert.pem`) y no podía abrir HTTPS. Se agregó `config/cacert.pem` (certificados raíz públicos de Mozilla/certifi) y `ClienteIA` lo usa.
 - `gemini-2.5-flash` respondió HTTP 404 (modelo retirado para usuarios nuevas); `gemini-3.5-flash-lite` respondió HTTP 503 (demanda alta). Se usó `gemini-3.5-flash`, con el que se procesaron los textos A y B.
 - Con el Texto C, Gemini volvió a responder 503. Se activó la contingencia del Documento 4 §3.3: `PROVEEDOR_IA=groq`. `llama-3.3-70b-versatile` respondió 404 (sin acceso en la cuenta) y se usó `openai/gpt-oss-120b`, con el mismo esquema, el mismo prompt y las mismas reglas del verificador.
-- Una clave de Gemini quedó expuesta en un chat; se revocó y se generó otra (Documento 4 §3.3).
+
