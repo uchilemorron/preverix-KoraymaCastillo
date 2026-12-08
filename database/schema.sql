@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS preverix CHARACTER SET utf8mb4 COLLATE utf8mb4_090
 USE preverix;
 SET NAMES utf8mb4;
 -- E1: reinstalación del esquema. Estas sentencias eliminan los datos existentes.
-DROP VIEW IF EXISTS v_afirmacion_vigente;
+DROP VIEW IF EXISTS v_afirmacion_vigente; DROP TABLE IF EXISTS descarte; -- E17 (Día 4): la tabla de descartes depende de extraccion.
 DROP TABLE IF EXISTS accion_evidencia;
 DROP TABLE IF EXISTS accion;
 DROP TABLE IF EXISTS vacio;
