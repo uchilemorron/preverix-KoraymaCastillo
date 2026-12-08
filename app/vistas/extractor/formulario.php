@@ -90,7 +90,7 @@ $resultado = $datos['resultado'];
                 <tbody>
                 <?php foreach ($resultado['descartadas'] as $d): $p = $d['propuesta']; ?>
                     <tr>
-                        <td><span class="pildora evidencia-pendiente_conflicto"><?= e($d['regla']) ?></span></td>
+                        <td style="white-space:nowrap"><span class="pildora evidencia-pendiente_conflicto"><?= e($d['regla']) ?></span></td>
                         <td><?= e($d['motivo']) ?></td>
                         <td><?= $p === null ? '—' : e($p['sujeto'] . ' · ' . $p['atributo'] . ' = ' . $p['valor'] . ' («' . $p['texto_literal'] . '»)') ?></td>
                     </tr>

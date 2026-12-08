@@ -83,7 +83,7 @@ final class ClienteIA
         if ($clave === '') {
             throw new RuntimeException('Falta GEMINI_API_KEY en el archivo .env.');
         }
-        $modelo = $this->env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
+        $modelo = $this->env['GEMINI_MODEL'] ?? 'gemini-3.5-flash';
         $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($modelo) . ':generateContent';
         $cuerpo = [
             'systemInstruction' => ['parts' => [['text' => $instrucciones]]],
@@ -109,7 +109,7 @@ final class ClienteIA
             throw new RuntimeException('Falta GROQ_API_KEY en el archivo .env.');
         }
         $cuerpo = [
-            'model' => $this->env['GROQ_MODEL'] ?? 'llama-3.3-70b-versatile',
+            'model' => $this->env['GROQ_MODEL'] ?? 'openai/gpt-oss-120b',
             'temperature' => 0,
             'response_format' => ['type' => 'json_object'],
             'messages' => [
@@ -135,12 +135,11 @@ final class ClienteIA
             CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $cabeceras),
             CURLOPT_POSTFIELDS => json_encode($cuerpo, JSON_UNESCAPED_UNICODE),
         ];
-        // Laragon en Windows: usar el paquete de certificados de Laragon si PHP no tiene uno configurado.
-        foreach (['C:/laragon/etc/ssl/cacert.pem', 'C:/xampp/apache/bin/curl-ca-bundle.crt'] as $ca) {
-            if (ini_get('curl.cainfo') === '' && is_file($ca)) {
-                $opciones[CURLOPT_CAINFO] = $ca;
-                break;
-            }
+        // Windows/Laragon: php.ini puede apuntar curl.cainfo a un archivo que no existe.
+        // Se usa el paquete público de certificados raíz del proyecto (config/cacert.pem, de certifi/Mozilla).
+        $ca = $this->raiz . '/config/cacert.pem';
+        if (is_file($ca)) {
+            $opciones[CURLOPT_CAINFO] = $ca;
         }
         curl_setopt_array($curl, $opciones);
         $crudo = curl_exec($curl);

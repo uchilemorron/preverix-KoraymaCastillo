@@ -62,5 +62,7 @@ El verificador se probó en una base temporal (MySQL 8, PHP 8) con respuestas de
 
 ## 6. Contingencias
 
-- [Indicar si se agotó la cuota de Gemini. Si se usó Groq: `PROVEEDOR_IA=groq` en `.env`, mismo esquema y mismas reglas.]
-- [Indicar cualquier error de conexión, de certificado o de cuota y cómo se resolvió.]
+- PHP de Laragon tenía `curl.cainfo` apuntando a un archivo inexistente (`D:\Projects\Laragon-installer\...\cacert.pem`) y no podía abrir HTTPS. Se agregó `config/cacert.pem` (certificados raíz públicos de Mozilla/certifi) y `ClienteIA` lo usa.
+- `gemini-2.5-flash` respondió HTTP 404 (modelo retirado para usuarios nuevas); `gemini-3.5-flash-lite` respondió HTTP 503 (demanda alta). Se usó `gemini-3.5-flash`, con el que se procesaron los textos A y B.
+- Con el Texto C, Gemini volvió a responder 503. Se activó la contingencia del Documento 4 §3.3: `PROVEEDOR_IA=groq`. `llama-3.3-70b-versatile` respondió 404 (sin acceso en la cuenta) y se usó `openai/gpt-oss-120b`, con el mismo esquema, el mismo prompt y las mismas reglas del verificador.
+- Una clave de Gemini quedó expuesta en un chat; se revocó y se generó otra (Documento 4 §3.3).
