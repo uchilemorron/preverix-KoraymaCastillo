@@ -81,7 +81,17 @@ final class EvidenciasControlador
                 $normalizados['estado_vigencia'] = $valores['estado_vigencia'] = 'pendiente';
             }
             $errores += $this->validador->validarContenido($normalizados, $corrigiendo);
+            if ($fuente !== null && $normalizados['estado_evidencia'] === 'corroborado_independiente') {
+                $fuente['origen_id'] = $this->fuentes->origenOriginal((string)$fuente['id']);
+                foreach ($respaldos as $i => $respaldo) {
+                    $respaldos[$i]['origen_id'] = $this->fuentes->origenOriginal((string)$respaldo['id']);
+                }
+            }
             $errores += $this->estados->validar($normalizados['estado_evidencia'], $normalizados['estado_vigencia'], $fuente, $respaldos);
+            if ($normalizados['estado_evidencia'] === 'confirmado_cliente'
+                && !empty($fuente['es_simulada']) && !str_starts_with($sujeto['codigo'] ?? '', 'DEMO-')) {
+                $errores['estado_evidencia'] = 'Una confirmación simulada solo puede aplicarse a un sujeto DEMO.';
+            }
 
             if ($errores === []) {
                 $campos = array_intersect_key($normalizados, array_flip(self::CAMPOS));

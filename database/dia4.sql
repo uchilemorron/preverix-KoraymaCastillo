@@ -35,7 +35,7 @@ CREATE TABLE descarte (
     CONSTRAINT ck_descarte_regla CHECK (regla REGEXP '^VR-[1-7]$'),
     CONSTRAINT fk_descarte_extraccion FOREIGN KEY (extraccion_id) REFERENCES extraccion (id),
     CONSTRAINT fk_descarte_fuente FOREIGN KEY (fuente_id) REFERENCES fuente (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 ALTER TABLE extraccion
     ADD COLUMN texto_procesado TEXT NULL AFTER fuente_id,

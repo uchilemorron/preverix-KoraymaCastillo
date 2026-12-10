@@ -1,10 +1,42 @@
-# PREVERIX · Día 5 · Agentes y orquestación
+# PREVERIX · Día 6 · Calidad, seguridad y demostración
 
 - Equipo: preverix-KoraymaCastillo
 - Integrante: Castillo Canales Korayma Anais (GitHub: uchilemorron)
 - Curso: Inteligencia Artificial (ISES240605) · Escuela Profesional de Ingeniería de Sistemas · Universidad Nacional de Cañete · VI ciclo · 2026-II
 - Docente: Dra. Amanda Durán Carhuamaca
-- Entrega del Día 5 · Ruta B con GitHub Copilot, MCP y n8n
+- Ruta B con GitHub Copilot, MCP y n8n
+
+## Entrega del Día 6
+
+[Acta de aceptación](docs/acta-aceptacion.md) · [Seguridad y cinco ataques](docs/seguridad.md) · [Gobernanza](docs/gobernanza.md) · [Bitácora y pruebas finales](docs/bitacora-dia6.md)
+
+[Abrir PREVERIX](https://preverix-castillo.infinityfreeapp.com/) · [Despliegue y limitaciones](docs/despliegue.md) · [Reporte público R01](docs/reporte-r01-publico.pdf)
+
+PREVERIX reúne las fuentes del expediente, identifica vacíos en el mapa de investigación y genera un plan R01 con citas verificables. El [reporte de la demostración](docs/reporte-r01-publico.pdf) conserva el resultado de la prueba pública.
+
+La demostración de InfinityFree comparte una base aislada sin autenticación. Usar solo datos de prueba. En Laragon, los disparadores de MySQL también protegen el historial y la procedencia frente a escrituras directas. La [comparación de ambos entornos](docs/despliegue.md#comparación-de-las-protecciones-de-mysql) detalla el alcance de cada uno.
+
+### Pruebas automatizadas
+
+La ejecución local con PHP 8.3.26 y PHPUnit 11.5.57 completó **27 pruebas y 61 comprobaciones sin fallos**.
+
+El siguiente comando reproduce F1 desde la raíz del proyecto en PowerShell. Requiere PHP con PDO SQLite, las extensiones de PHPUnit y el archivo PHAR en Descargas.
+
+```powershell
+php "$HOME/Downloads/phpunit-11.5.57.phar" --do-not-cache-result tests
+```
+
+La batería cubre [VR-1 a VR-8](tests/VerificadorTest.php), [el auditor](tests/AuditorTest.php), [el plan](tests/PlanR01Test.php) y [la procedencia](tests/ProcedenciaTest.php). Los [textos adversarios](tests/ataques/) se cargan aparte con `php tests/cargar_ataques.php` y la configuración de la base aislada. Procesarlos con el [extractor v2](prompts/extractor_v2.md) consume cuota del proveedor.
+
+### Configuración de la demostración local
+
+El servidor PHP de Laragon utiliza estas variables de entorno para la demostración aislada.
+
+| Variable | Uso |
+|---|---|
+| `PREVERIX_DB_CONFIG` | Ruta absoluta fuera del repositorio a una configuración PHP como [la plantilla](app/config.example.php), con base `preverix_d6_demo` y una cuenta de aplicación distinta de root. El cargador de ataques comprueba ese nombre. |
+| `PREVERIX_ENV_FILE` | Ruta absoluta fuera del repositorio al archivo privado del proveedor. |
+| `PREVERIX_PUBLICO=1` | Deshabilita los endpoints locales de n8n en la instancia de demostración. Mantener MCP y n8n en el entorno interno. |
 
 ## Evidencias del Día 5
 
@@ -18,7 +50,7 @@
 
 1. PREVERIX ayuda al responsable comercial de un proveedor de productos FRP (rejillas, plataformas y tuberías) a conocer la organización de Minera Las Bambas, a la que nunca le ha vendido.
 2. Registra cargos, personas simuladas (DEMO-), vínculos, afirmaciones y fuentes por separado; ningún dato se guarda sin fuente.
-3. Un extractor con IA convierte el texto de fuentes oficiales en afirmaciones JSON que una persona revisa antes de guardarlas.
+3. Un extractor con IA propone afirmaciones en JSON. El verificador comprueba las propuestas, guarda las aceptadas y muestra los descartes para su revisión.
 4. Un auditor compara la matriz de investigación (compras de bienes, contratos, materiales y almacenes) con la evidencia y declara los vacíos.
 5. Un agente estratega propone el plan R01 para recibir una primera solicitud de cotización por el canal oficial registrado. La persona revisa el JSON, acepta el plan en la aplicación y exporta el reporte desde el navegador. No se contacta a la empresa.
 
@@ -28,7 +60,7 @@ El auditor y el validador del plan se ejecutan en código. El modelo consulta ev
 
 | Capa | Tecnología |
 |---|---|
-| Aplicación web | PHP y MySQL sobre Laragon (autorizado en lugar de XAMPP); HTML, CSS y JavaScript sin frameworks |
+| Aplicación web | PHP y MySQL en Laragon e InfinityFree, con HTML, CSS y JavaScript sin frameworks |
 | Inteligencia artificial | Gemini o Groq para extracción y resumen. Copilot en VS Code para la Ruta B |
 | Acceso del agente a los datos | Servidor MCP en Python, de solo lectura |
 | Orquestación | n8n |
@@ -65,13 +97,13 @@ Base de datos y documentación:
 
 La aplicación lee las credenciales de MySQL desde `app/config.php`, excluido en [.gitignore](.gitignore). Se versiona solamente [app/config.example.php](app/config.example.php), sin valores reales. `.env` también está excluido y contiene la configuración local del proveedor y del lector MCP. Apache restringe el acceso web a `public/` mediante [.htaccess](.htaccess).
 
-## Instalación del Día 5
+## Instalación local
 
-**Si ya tienes datos, respalda la base antes de migrar.** Si la base ya tiene el Día 4, aplica únicamente `database/dia5.sql` una vez. Si ya tiene el Día 5, omite las importaciones. Ejecutar `schema.sql` elimina las tablas existentes.
+**Si ya tienes datos, respalda la base antes de migrar.** Ejecutar `schema.sql` elimina las tablas existentes. Si partes del Día 4, aplica primero `database/dia5.sql`. Para actualizar una base del Día 5, selecciona la base de destino y aplica [dia6.sql](database/dia6.sql) una sola vez. Omite ese paso si la tabla persona ya tiene la restricción `ck_persona_demo_pmv`. No vuelvas a cargar la semilla.
 
 1. Inicia Laragon con PHP 8.1 o posterior, PDO MySQL, cURL y MySQL 8. Apache debe escuchar en el puerto 80 y MySQL en el 3306.
 2. Clona el repositorio en `C:\laragon\www`. Usa `preverix-KoraymaCastillo` como nombre de carpeta para que coincida con la URL local. Con XAMPP, clona en `C:\xampp\htdocs`; la URL local es la misma.
-3. Solo en una instalación nueva, importa en orden [schema.sql](database/schema.sql), [seed.sql](database/seed.sql), [dia4.sql](database/dia4.sql) y [dia5.sql](database/dia5.sql).
+3. Solo en una instalación nueva, importa en orden [schema.sql](database/schema.sql), [seed.sql](database/seed.sql), [dia4.sql](database/dia4.sql) y [dia5.sql](database/dia5.sql). El esquema nuevo ya incluye la restricción del Día 6. Los scripts seleccionan `preverix` explícitamente. Para una copia aislada usa otra instancia o adapta primero el nombre de destino en copias de los cuatro scripts.
 4. Si faltan, crea `app/config.php` y `.env` a partir de sus plantillas. Configura la conexión de PHP, el proveedor de IA y el lector siguiendo la [guía MCP](mcp/README.md). Conserva los valores privados fuera de Git. Reinicia MCP en VS Code y comprueba sus cuatro herramientas.
 5. Abre [PREVERIX en Laragon](http://localhost/preverix-KoraymaCastillo/public/). En Copilot, modo Agent, usa el estratega v2 y habilita únicamente las herramientas PREVERIX. Revisa la propuesta en Importar plan antes de aceptarla.
 6. Para reproducir la orquestación, usa n8n local (se probó 2.50.8 con Node 24.11.0). Importa el JSON del flujo si aún no existe en tu perfil. Al ejecutarlo con vacíos, el adaptador envía la auditoría al proveedor configurado y guarda su resumen en Informes. Revisa los datos antes de ejecutar.
@@ -130,4 +162,4 @@ php tests/dia5_plan.php
 python tests/dia5_local.py
 ```
 
-La prueba de aceptación usa tablas temporales. A2 revierte las inserciones de ambas simulaciones. Las cantidades de la demostración pueden variar con la evidencia disponible. Consulta la [guía de entrega](docs/entrega-dia5.md) para el video.
+La prueba de aceptación usa tablas temporales. A2 revierte las inserciones de ambas simulaciones. Las cantidades de la demostración pueden variar con la evidencia disponible. El [guion del Día 5](docs/entrega-dia5.md) corresponde a la entrega anterior. Para el video final, consulta la [secuencia F1–F5](docs/bitacora-dia6.md#demostración-final).

@@ -83,7 +83,7 @@ final class AfirmacionRepositorio
     public function buscarFuentesDeRespaldo(string $id): array
     {
         return $this->consultar(<<<'SQL'
-            SELECT f.id, f.es_simulada, COALESCE(f.fuente_origen_id, f.id) AS origen_id
+            SELECT f.id, f.es_simulada
             FROM afirmacion_respaldo r JOIN fuente f ON f.id = r.fuente_id
             WHERE r.afirmacion_id = :id
             SQL, ['id' => $id]);

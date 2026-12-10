@@ -20,6 +20,9 @@
                 $sinFecha = $fuente['fecha_dato'] === null;
             }
             $etiqueta = $fuente['codigo'] ?? ((int) $fuente['es_oficial_cliente'] === 1 ? 'Oficial' : 'Fuente ' . $fuente['id']);
+            if ((int)$fuente['es_simulada'] === 1) {
+                $etiqueta .= ' · Simulado';
+            }
             ?>
             <option value="<?= e($fuente['id']) ?>" data-sin-fecha="<?= $fuente['fecha_dato'] === null ? '1' : '0' ?>"<?= $seleccionada ? ' selected' : '' ?>>
                 <?= e($etiqueta . ' · ' . $fuente['seccion']) ?>

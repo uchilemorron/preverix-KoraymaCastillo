@@ -8,6 +8,7 @@
     <?php $panel = in_array($datos['ruta'], ['auditoria','reporte','informes'], true); if ($panel): ?>
     <link rel="stylesheet" href="./assets/css/panel.css?v=2">
     <?php endif; ?>
+    <link rel="stylesheet" href="./assets/css/interfaz.css?v=1" media="screen">
 </head>
 <body<?= $panel ? ' class="pv pv-'.e($datos['ruta']).'"' : '' ?>>
     <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -17,25 +18,33 @@
                 PREVERIX
                 <span class="marca-lema">Mejor prever que corregir</span>
             </a>
-            <nav class="pestanas" aria-label="Navegación principal">
-                <?php foreach ($datos['menu'] as $rutaMenu => $etiqueta): ?>
-                    <a href="<?= e(url($rutaMenu)) ?>"<?= $datos['ruta'] === $rutaMenu ? ' aria-current="page"' : '' ?>>
-                        <?= e($etiqueta) ?>
-                    </a>
-                <?php endforeach; ?>
-            </nav>
+            <?php require __DIR__ . '/navegacion.php'; ?>
+            <details class="menu-movil">
+                <summary>Menú</summary>
+                <?php require __DIR__ . '/navegacion.php'; ?>
+            </details>
         </div>
     </header>
     <main class="contenedor" id="contenido">
         <header class="encabezado-pagina">
-            <?php if ($panel): ?><span class="pv-kicker">PREVERIX &nbsp; / &nbsp; DÍA 5 &nbsp; / &nbsp; RUTA B</span><?php endif; ?>
-            <h1><?= e($datos['titulo']) ?></h1>
-            <p class="pv-original"><?= e($datos['descripcion']) ?></p>
-            <?php if ($panel): ?><p class="pv-sub"><?= e(match($datos['ruta']){
-                'auditoria'=>'Explora la evidencia por familia y nivel, y revisa qué falta por investigar.',
-                'reporte'=>'Consulta el expediente, las acciones propuestas y la evidencia que las respalda.',
-                'informes'=>'Consulta los resultados de cada auditoría guardada por n8n.'
-            }) ?></p><?php endif; ?>
+            <?php if ($datos['ruta'] === null && isset($datos['conteos']) && $datos['mensajeError'] === null): ?>
+                <span class="portada-etiqueta">Investigación comercial</span>
+                <h1>Panel de evidencias</h1>
+                <p>Consulta el expediente, identifica qué falta por verificar y revisa las acciones del plan R01.</p>
+                <div class="portada-enlaces">
+                    <a href="<?= e(url('expediente')) ?>">Abrir expediente <span aria-hidden="true">→</span></a>
+                    <a href="<?= e(url('auditoria')) ?>">Ver mapa de investigación</a>
+                </div>
+            <?php else: ?>
+                <?php if ($panel): ?><span class="pv-kicker">PREVERIX &nbsp; / &nbsp; INVESTIGACIÓN COMERCIAL</span><?php endif; ?>
+                <h1><?= e($datos['titulo']) ?></h1>
+                <p class="pv-original"><?= e($datos['ruta'] === 'plan' ? 'Valida las citas y revisa cada acción antes de aceptar la propuesta.' : ($panel ? 'PREVERIX · Investigación comercial · Ruta B' : $datos['descripcion'])) ?></p>
+                <?php if ($panel): ?><p class="pv-sub"><?= e(match($datos['ruta']){
+                    'auditoria'=>'Explora la evidencia por familia y nivel, y revisa qué falta por investigar.',
+                    'reporte'=>'Consulta el expediente, las acciones propuestas y la evidencia que las respalda.',
+                    'informes'=>'Consulta los resultados de cada auditoría guardada por n8n.'
+                }) ?></p><?php endif; ?>
+            <?php endif; ?>
         </header>
         <?= $contenido ?>
     </main>

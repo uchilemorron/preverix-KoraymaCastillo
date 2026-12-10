@@ -54,10 +54,6 @@ $cantidadPersonas = count($datos['personas']);
     </form>
 </section>
 
-<?php if ($datos['filtroInvalido']): ?>
-    <p class="aviso directorio-aviso directorio-bloque" role="status">Se ignoraron uno o más valores de filtro no válidos.</p>
-<?php endif; ?>
-
 <p class="directorio-leyenda">
     <strong><?= e($cantidadCargos) ?> <?= $cantidadCargos === 1 ? 'cargo' : 'cargos' ?> · <?= e($cantidadPersonas) ?> <?= $cantidadPersonas === 1 ? 'persona' : 'personas' ?></strong>
     · ◇ Sugerido por PREVERIX indica una inferencia, no un hecho

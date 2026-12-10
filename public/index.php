@@ -2,6 +2,16 @@
 
 declare(strict_types=1);
 
+ini_set('display_errors', '0');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: no-referrer');
+header('Cache-Control: no-store');
+set_exception_handler(static function (Throwable $error): void {
+    error_log('PREVERIX: '.get_class($error).' ('.$error->getCode().')');
+    http_response_code(500);
+    echo 'No fue posible completar la solicitud. Inténtalo de nuevo.';
+});
+
 $raiz = dirname(__DIR__);
 require $raiz . '/app/helpers.php';
 
@@ -57,8 +67,8 @@ if (in_array($ruta, ['auditoria','plan','reporte','informes'], true)) {
         }
         (new Dia5Controlador(Conexion::abrir()))->atender($datos,$ruta,$metodo === 'POST' ? $_POST : null);
     } catch (Throwable $excepcion) {
-        error_log($excepcion->getMessage()); http_response_code(503);
-        render('aviso',$datos + ['titulo'=>'Día 5 no disponible','descripcion'=>'Comprueba MySQL y la importación de database/dia5.sql. Revisa el registro de errores local.']);
+        http_response_code(503);
+        render('aviso',$datos + ['titulo'=>'Día 5 no disponible','descripcion'=>'No se pudo consultar el expediente. Inténtalo de nuevo.']);
     }
     return;
 }
@@ -129,7 +139,7 @@ if ($ruta === 'extraer' && in_array($metodo, ['GET', 'HEAD', 'POST'], true)) {
         http_response_code(503);
         render('aviso', $datos + [
             'titulo' => 'Extractor no disponible',
-            'descripcion' => 'Comprueba MySQL, que database/dia4.sql esté importado y que exista prompts/extractor_v1.md.',
+            'descripcion' => 'El extractor no está disponible en este momento.',
         ]);
     }
     return;
@@ -200,7 +210,7 @@ if ($ruta === 'rechazos') {
 
 if ($ruta !== null) {
     http_response_code(501);
-    render('aviso', $datos + ['titulo' => $menu[$ruta], 'descripcion' => 'Esta pantalla aún está pendiente de implementación.']);
+    render('aviso', $datos + ['titulo' => $menu[$ruta], 'descripcion' => 'La sección no está disponible. Vuelve al inicio o elige otra opción del menú.']);
     return;
 }
 
@@ -213,7 +223,7 @@ try {
 } catch (RuntimeException $excepcion) {
     http_response_code(503);
     $conteos = [];
-    $mensajeError = 'Comprueba que MySQL esté iniciado, que app/config.php esté configurado y que el esquema de PREVERIX esté importado.';
+    $mensajeError = 'No se pudo consultar la base de evidencias. Inténtalo de nuevo.';
 }
 
 render('inicio', $datos + [

@@ -3,7 +3,7 @@
         <p class="directorio-secundario">No hay rechazos registrados.</p>
     <?php else: ?>
         <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Intentos rechazados">
-            <table>
+            <table class="tabla-rechazos">
                 <thead>
                     <tr>
                         <th scope="col">Entidad</th>

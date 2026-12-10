@@ -12,7 +12,7 @@ $resultado = $datos['resultado'];
                 <option value="">Selecciona la fuente</option>
                 <?php foreach ($datos['fuentes'] as $f): ?>
                     <option value="<?= e($f['id']) ?>"<?= (int) $f['id'] === $datos['fuenteId'] ? ' selected' : '' ?>>
-                        <?= e(($f['codigo'] ?? 'Oficial') . ' · ' . ($origenes[$f['tipo_origen']] ?? $f['tipo_origen']) . ' · ' . ($f['fecha_dato'] ?? 'sin fecha del dato')) ?>
+                        <?= e(($f['codigo'] ?? 'Oficial') . ((int)$f['es_simulada'] ? ' · Simulado' : '') . ' · ' . ($origenes[$f['tipo_origen']] ?? $f['tipo_origen']) . ' · ' . ($f['fecha_dato'] ?? 'sin fecha del dato')) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -39,6 +39,8 @@ $resultado = $datos['resultado'];
 <?php if ($resultado !== null): ?>
     <section class="tarjeta ficha-bloque" aria-labelledby="resumen-titulo">
         <h2 id="resumen-titulo">Resultado de la extracción #<?= e($resultado['extraccion_id']) ?></h2>
+        <p>Fuente <?= e($resultado['fuente']['codigo'] ?? $resultado['fuente']['referencia']) ?>
+            <?= insigniaSimulado($resultado['fuente']['codigo'] ?? null) ?></p>
         <dl class="resumen">
             <div class="tarjeta indicador"><dt>Propuestas</dt><dd><?= e($resultado['propuestas']) ?></dd></div>
             <div class="tarjeta indicador"><dt>Aceptadas</dt><dd><?= e(count($resultado['aceptadas'])) ?></dd></div>

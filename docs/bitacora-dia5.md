@@ -36,7 +36,7 @@ La revisión humana debe comprobar que cada cita sustenta la acción, que no se 
 - Antes de migrar se hizo un volcado privado con datos, vistas y disparadores fuera de la raíz web. Se comprobaron la presencia de datos, el final del volcado y su SHA-256. No se ensayó una restauración. Solo se aplicó dia5.sql. Se conservaron 39 afirmaciones y 6 acciones originales.
 - PHP 8.3.26, MySQL 8.4.3 y Python 3.14. Se corrigió la lectura de respuestas MCP que llegaban como texto JSON. Se corrigió el conflicto de alias en la prueba de tablas temporales y un error 503 causado por reutilizar una variable del mapa al imprimir.
 - El primer PDF ocupaba dos páginas. Se agruparon vacíos por motivo y familia y se ajustó la impresión. Se verificó visualmente una página A4 con Chrome y Poppler.
-- Los resultados y pendientes de A1 a A5 están en [pruebas](pruebas-dia5.md). El [guion](entrega-dia5.md) es una ayuda para grabar.
+- Los resultados de A1 a A5 están en [pruebas](pruebas-dia5.md). El [guion](entrega-dia5.md) es una ayuda para grabar.
 
 ## Cierre técnico de n8n
 
@@ -46,10 +46,10 @@ Se importó el flujo, se ejecutó por CLI y se volvió a exportar. Se conservaro
 
 La revisión automática bloqueó inicialmente la transmisión externa. La usuaria autorizó expresamente enviar a Groq celdas, conteos, vacíos, motivos, tareas y consultas. La primera ejecución reveló una generalización ambigua. Se ajustó exclusivamente la instrucción del resumidor en ClienteIA::resumirAuditoria y se repitió el flujo. Se conservaron ambos informes. El último es el recomendado para la demostración. Los resultados detallados están en pruebas-dia5.md.
 
-El commit local 27f2753 conserva la integración inicial. Antes de publicar, contrastar la entrega con las pruebas y el video.
+El commit local 27f2753 conserva la integración inicial.
 
 ## Cierre de Ruta B
 
 Se ejecutaron A3, A4 y A5 en GitHub Copilot, modo Agent. Las preguntas, respuestas, herramientas y el enlace al JSON están en pruebas-dia5.md. El primer intento en el panel equivocado de VS Code quedó excluido de la evaluación. Se usó la conversación de Copilot para toda la evidencia de Ruta B.
 
-Antes de aceptar el plan se generó otro respaldo privado. Con autorización expresa del equipo se registró el plan 1 mediante el formulario. Las seis acciones quedaron pendientes con sus citas y se conservó la semilla. El reporte definitivo sustituyó al ejemplo DEMO. Se ajustaron las columnas impresas y se revisó el PDF de una página. Queda la demostración en video.
+Antes de aceptar el plan se generó otro respaldo privado. Con autorización expresa del equipo se registró el plan 1 mediante el formulario. Las seis acciones quedaron pendientes con sus citas y se conservó la semilla. El reporte definitivo sustituyó al ejemplo DEMO. Se ajustaron las columnas impresas y se revisó el PDF de una página.

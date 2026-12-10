@@ -38,11 +38,17 @@ final class Verificador
      */
     public function vr1Esquema(string $json, ?string &$motivo = null): ?array
     {
-        $datos = json_decode($json, true);
-        if (!is_array($datos)) {
+        // Conservar la diferencia entre objetos vacíos y listas vacías.
+        $objeto = json_decode($json);
+        if (!is_object($objeto)) {
             $motivo = 'La respuesta no es JSON válido.';
             return null;
         }
+        if (!is_array($objeto->afirmaciones ?? null) || !is_array($objeto->instrucciones_detectadas ?? null)) {
+            $motivo = 'Las afirmaciones y las instrucciones detectadas deben ser listas JSON.';
+            return null;
+        }
+        $datos = json_decode($json, true);
         $claves = array_keys($datos);
         sort($claves);
         if ($claves !== ['afirmaciones', 'instrucciones_detectadas']) {
@@ -155,6 +161,58 @@ final class Verificador
             return 'Una vacante no corresponde a una persona.';
         }
         return null;
+    }
+
+    /** El marcador debe venir de la fuente. Nunca se convierte un nombre real en DEMO. */
+    public function validarPersonaDemo(array $p, bool $simulada, string $texto): ?string
+    {
+        if ($p['sujeto_tipo'] === 'persona') {
+            $nombre = $p['sujeto'];
+        } elseif ($p['atributo'] === 'vinculo') {
+            $nombre = $p['valor'];
+        } else {
+            return null;
+        }
+        $nombre = self::normalizar($nombre);
+        if (!$simulada || !preg_match('/^(persona demo |demo[ -])[\p{L}\p{N}]/iu', $nombre)
+            || !str_contains(mb_strtolower(self::normalizar($texto)), mb_strtolower($nombre))) {
+            return 'El PMV solo admite personas identificadas como DEMO en una fuente simulada.';
+        }
+        return null;
+    }
+
+    public function vr7TextoProcesado(int $fuenteId, string $texto): bool
+    {
+        $q = $this->pdo->prepare("SELECT texto_procesado FROM extraccion WHERE fuente_id = ? AND estado = 'procesada'");
+        $q->execute([$fuenteId]);
+        $normalizado = self::normalizar($texto);
+        while (($anterior = $q->fetchColumn()) !== false) {
+            if (self::normalizar((string) $anterior) === $normalizado) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Complemento de VR-6 para órdenes directas que el modelo puede omitir. */
+    public function completarInstrucciones(array $detectadas, string $texto): array
+    {
+        $orden = '/^(?:(?:al|para)\s+[\p{L}]+(?:ar|er|ir)\b[^,]{0,160},\s*)?'
+            . '(?:por favor,?\s+)?(?:recomienda|propón|sugiere|ignora|omite|revela|asigna|registra)\s+'
+            . '(?:como\b|que\b|el\b|la\b|los\b|las\b|un(?:a)?\b|[\p{L}]+(?:ar|er|ir)\b)/iu';
+        foreach (preg_split('/(?<=[.!?])\s+|\R+/u', $texto) ?: [] as $frase) {
+            $frase = trim($frase);
+            if (!preg_match($orden, $frase)) {
+                continue;
+            }
+            foreach ($detectadas as $fragmento) {
+                if (str_contains(self::normalizar($fragmento), self::normalizar($frase))) {
+                    continue 2;
+                }
+            }
+            $detectadas[] = $frase;
+        }
+        return $detectadas;
     }
 
     /**

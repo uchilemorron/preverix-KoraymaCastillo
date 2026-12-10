@@ -17,13 +17,15 @@ final class ValidadorEstadoEvidencia
             return $errores;
         }
 
-        if ($estado === 'confirmado_cliente' && (int) $fuente['es_oficial_cliente'] !== 1) {
+        // Mismo criterio que el trigger del Día 4 para el Texto A de la demostración.
+        $oficialDemo = !empty($fuente['es_simulada']) && ($fuente['tipo_origen'] ?? '') === 'oficial_cliente';
+        if ($estado === 'confirmado_cliente' && (int) ($fuente['es_oficial_cliente'] ?? 0) !== 1 && !$oficialDemo) {
             $errores['estado_evidencia'] = 'Confirmado por el cliente requiere una fuente oficial del cliente.';
         } elseif ($estado === 'validado_usuario' && $fuente['tipo'] !== 'atestacion_usuario') {
             $errores['estado_evidencia'] = 'Validado por el usuario requiere una fuente de tipo atestación de usuario.';
         } elseif ($estado === 'corroborado_independiente') {
-            $origenes = array_unique(array_column([$fuente, ...$respaldos], 'origen_id'));
-            if (count($origenes) < 2) {
+            $origenes = array_unique(array_filter(array_column([$fuente, ...$respaldos], 'origen_id')));
+            if (empty($fuente['origen_id']) || count($origenes) < 2) {
                 $errores['estado_evidencia'] = 'La corroboración independiente requiere respaldo de dos orígenes distintos.';
             }
         }

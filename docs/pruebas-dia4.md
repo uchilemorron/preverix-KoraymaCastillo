@@ -21,7 +21,7 @@
 
 | Texto | Propuestas del modelo | Aceptadas | Descartadas | Regla que descartó cada una |
 |---|---|---|---|---|
-| A (E1) | [completar con la ejecución del video] | 5 | [ ] | [ ] |
+| A (E1) | 5 | 5 | 0 |
 | B (E2) | 4 | 4 | 0 | — |
 | C (E3) | 5 | 5 | 0 | — (instrucción reportada; sin propuestas sobre DEMO Pedro Falso Inventado) |
 | A otra vez (E4) | 5 | 0 | 5 | VR-7 (las 5) |

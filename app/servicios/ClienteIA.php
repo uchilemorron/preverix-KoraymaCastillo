@@ -43,7 +43,7 @@ final class ClienteIA
 
     public function __construct(private string $raiz)
     {
-        $this->env = self::leerEnv($raiz . '/.env');
+        $this->env = self::leerEnv(getenv('PREVERIX_ENV_FILE') ?: $raiz . '/.env');
     }
 
     public static function leerEnv(string $archivo): array

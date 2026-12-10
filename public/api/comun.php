@@ -1,5 +1,10 @@
 <?php
 declare(strict_types=1);
+ini_set('display_errors', '0');
+if (getenv('PREVERIX_PUBLICO') === '1') {
+    http_response_code(403);
+    exit;
+}
 // Flujo local: no exponer estos endpoints a Internet. No acepta solicitudes del navegador de otros orígenes.
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');

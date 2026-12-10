@@ -22,6 +22,14 @@ final class DirectorioControlador
     public function atender(array $pagina, array $consulta): void
     {
         [$filtros, $invalido] = $this->validarFiltros($consulta);
+        if ($invalido) {
+            http_response_code(400);
+            render('aviso', $pagina + [
+                'titulo' => 'Filtro no válido',
+                'descripcion' => 'Abre el directorio y selecciona una de las opciones disponibles.',
+            ]);
+            return;
+        }
         $requiereAfirmacion = $filtros['estado'] !== [] || $filtros['vigencia'] !== [];
         $afirmaciones = [];
         foreach ($this->directorio->listarAfirmaciones($filtros['estado'], $filtros['vigencia']) as $afirmacion) {
@@ -60,7 +68,6 @@ final class DirectorioControlador
             'familias' => self::FAMILIAS,
             'niveles' => self::NIVELES,
             'filtros' => $filtros,
-            'filtroInvalido' => $invalido,
             'organizaciones' => $organizaciones,
             'celdas' => $celdas,
             'cantidadCargos' => count($cargos),

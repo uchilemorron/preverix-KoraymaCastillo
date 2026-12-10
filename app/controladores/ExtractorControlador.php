@@ -26,8 +26,10 @@ final class ExtractorControlador
                 try {
                     $resultado = $this->extractor->procesar($fuenteId, $texto);
                     $error = $resultado['error'];
+                } catch (InvalidArgumentException $e) {
+                    $error = 'Vuelve a cargar el texto exacto de la fuente registrada.';
                 } catch (RuntimeException $e) {
-                    $error = $e->getMessage();
+                    $error = 'La extracción no pudo completarse. Revisa el servicio e inténtalo de nuevo.';
                 }
             }
             if ($error !== null) {

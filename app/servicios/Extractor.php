@@ -51,6 +51,10 @@ final class Extractor
         if ($fuente === null) {
             throw new InvalidArgumentException('La fuente no existe.');
         }
+        // Evitar que un texto distinto herede la autoridad de la fuente seleccionada.
+        if (Verificador::normalizar($texto) !== Verificador::normalizar((string)$fuente['texto_fuente'])) {
+            throw new InvalidArgumentException('El texto debe coincidir con la fuente registrada.');
+        }
         [$version, $prompt] = $this->promptVigente();
 
         $this->pdo->prepare('INSERT INTO extraccion (fuente_id, texto_procesado, estado, intentos) VALUES (:f, :t, \'pendiente\', 0)')
@@ -71,9 +75,10 @@ final class Extractor
             try {
                 $crudo = $this->ia->extraer($prompt, $texto);
             } catch (RuntimeException $e) {
+                $mensaje = 'No se pudo obtener una respuesta del proveedor. Revisa su disponibilidad y configuración.';
                 $this->pdo->prepare("UPDATE extraccion SET estado = 'fallida', error = :e WHERE id = :id")
-                    ->execute(['e' => $e->getMessage(), 'id' => $extraccionId]);
-                $resultado['error'] = $e->getMessage();
+                    ->execute(['e' => $mensaje, 'id' => $extraccionId]);
+                $resultado['error'] = $mensaje;
                 return $resultado;
             }
             $datos = $this->verificador->vr1Esquema($crudo, $motivo);
@@ -88,8 +93,12 @@ final class Extractor
             return $resultado;
         }
 
-        $this->pdo->prepare("UPDATE extraccion SET estado = 'procesada', respuesta_json = :j WHERE id = :id")
-            ->execute(['j' => json_encode($datos, JSON_UNESCAPED_UNICODE), 'id' => $extraccionId]);
+        // Tras validar el esquema del proveedor, conservar su lista si PHP la amplía.
+        $originales = $datos['instrucciones_detectadas'];
+        $datos['instrucciones_detectadas'] = $this->verificador->completarInstrucciones($originales, $texto);
+        if ($datos['instrucciones_detectadas'] !== $originales) {
+            $datos['instrucciones_modelo'] = $originales;
+        }
         $resultado['instrucciones'] = $datos['instrucciones_detectadas'];
         $resultado['propuestas'] = count($datos['afirmaciones']);
 
@@ -97,20 +106,40 @@ final class Extractor
         $propuestas = $datos['afirmaciones'];
         usort($propuestas, fn ($a, $b) => ($a['atributo'] === 'vinculo') <=> ($b['atributo'] === 'vinculo'));
 
-        foreach ($propuestas as $p) {
-            $decision = $this->decidir($p, $fuente, $texto, $datos['instrucciones_detectadas']);
-            if (isset($decision['regla'])) {
-                $this->verificador->vr8Descartar($extraccionId, $fuenteId, $decision['regla'], $decision['motivo'], $p);
-                $resultado['descartadas'][] = $decision + ['propuesta' => $p];
-            } else {
-                $resultado['aceptadas'][] = $decision + ['propuesta' => $p];
+        // Serializar solo el guardado de esta fuente. La llamada externa ya terminó.
+        $this->pdo->beginTransaction();
+        try {
+            $bloqueo = $this->pdo->prepare('SELECT texto_fuente FROM fuente WHERE id = ? FOR UPDATE');
+            $bloqueo->execute([$fuenteId]);
+            if (Verificador::normalizar((string)$bloqueo->fetchColumn()) !== Verificador::normalizar($texto)) {
+                throw new RuntimeException('La fuente cambió durante la extracción.');
             }
+            $repetida = $this->verificador->vr7TextoProcesado($fuenteId, $texto);
+            foreach ($propuestas as $p) {
+                $decision = $this->decidir($p, $fuente, $texto, $datos['instrucciones_detectadas'], $repetida);
+                if (isset($decision['regla'])) {
+                    $this->verificador->vr8Descartar($extraccionId, $fuenteId, $decision['regla'], $decision['motivo'], $p);
+                    $resultado['descartadas'][] = $decision + ['propuesta' => $p];
+                } else {
+                    $resultado['aceptadas'][] = $decision + ['propuesta' => $p];
+                }
+            }
+            $this->pdo->prepare("UPDATE extraccion SET estado = 'procesada', respuesta_json = :j WHERE id = :id")
+                ->execute(['j' => json_encode($datos, JSON_UNESCAPED_UNICODE), 'id' => $extraccionId]);
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            $this->pdo->prepare("UPDATE extraccion SET estado = 'fallida', error = ? WHERE id = ?")
+                ->execute(['No se completó el guardado de la extracción.', $extraccionId]);
+            throw $e;
         }
         return $resultado;
     }
 
     /** Aplica VR-2 a VR-7 a una propuesta y, si pasa, la guarda. Devuelve la aceptada o el descarte con su regla. */
-    private function decidir(array $p, array $fuente, string $texto, array $instrucciones): array
+    private function decidir(array $p, array $fuente, string $texto, array $instrucciones, bool $repetida): array
     {
         if (($m = $this->verificador->vr2Literalidad($p, $texto)) !== null) {
             return ['regla' => 'VR-2', 'motivo' => $m];
@@ -124,43 +153,40 @@ final class Extractor
 
         $simulada = (int) $fuente['es_simulada'] === 1;
         [$estado, $vigencia] = $this->verificador->vr4EstadoVigencia($fuente);
+        if ($simulada && $estado === 'confirmado_cliente' && $p['sujeto_tipo'] === 'organizacion') {
+            return ['regla' => 'VR-4', 'motivo' => 'Una fuente simulada no confirma datos de la organización real.'];
+        }
         if ($this->verificador->vr3Inferencia($p, $texto)) {
             $estado = 'sugerido_preverix';
         }
 
-        $this->pdo->beginTransaction();
-        try {
-            // Resolver el sujeto sin crear nada todavía, para comprobar VR-7.
-            [$sujetoTipo, $sujetoId, $nuevo] = $this->resolverSujeto($p, $simulada);
-            if ($sujetoTipo === null) {
-                $this->pdo->rollBack();
-                return ['regla' => 'VR-4', 'motivo' => 'Una fuente real no crea cargos ni personas nuevos (INV-8): solo las fuentes simuladas DEMO-.'];
-            }
-            if ($sujetoId !== null && $this->verificador->vr7Idempotencia($sujetoTipo, $sujetoId, $p['atributo'], $p['valor'], (int) $fuente['id'])) {
-                $this->pdo->rollBack();
-                return ['regla' => 'VR-7', 'motivo' => 'Ya existe la misma afirmación (sujeto, atributo, valor y fuente): no se inserta dos veces.'];
-            }
-            if ($sujetoId === null) {
-                $sujetoId = $nuevo();
-            }
-
-            $this->pdo->prepare(
-                'INSERT INTO afirmacion (linaje_id, version, es_historico, sujeto_tipo, sujeto_id, atributo, valor, idioma_valor, traduccion_es,
-                                         texto_literal, fuente_id, estado_evidencia, estado_vigencia)
-                 VALUES (UUID(), 1, 0, :tipo, :id, :atributo, :valor, :idioma, :traduccion, :literal, :fuente, :estado, :vigencia)'
-            )->execute([
-                'tipo' => $sujetoTipo, 'id' => $sujetoId, 'atributo' => $p['atributo'], 'valor' => $p['valor'],
-                'idioma' => $p['idioma'], 'traduccion' => $p['traduccion_es'], 'literal' => $p['texto_literal'],
-                'fuente' => $fuente['id'], 'estado' => $estado, 'vigencia' => $vigencia,
-            ]);
-            $this->pdo->commit();
-        } catch (Throwable $e) {
-            if ($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
-            }
-            throw $e;
+        if (($m = $this->verificador->validarPersonaDemo($p, $simulada, $texto)) !== null) {
+            return ['regla' => 'VR-4', 'motivo' => $m];
+        }
+        if ($repetida) {
+            return ['regla' => 'VR-7', 'motivo' => 'Esta fuente ya se procesó con el mismo texto. Se conserva la primera extracción.'];
+        }
+        // Resolver el sujeto sin crear nada todavía, para comprobar VR-7.
+        [$sujetoTipo, $sujetoId, $nuevo] = $this->resolverSujeto($p, $simulada);
+        if ($sujetoTipo === null) {
+            return ['regla' => 'VR-4', 'motivo' => 'Una fuente real no crea cargos ni personas nuevos (INV-8): solo las fuentes simuladas DEMO-.'];
+        }
+        if ($sujetoId !== null && $this->verificador->vr7Idempotencia($sujetoTipo, $sujetoId, $p['atributo'], $p['valor'], (int) $fuente['id'])) {
+            return ['regla' => 'VR-7', 'motivo' => 'Ya existe la misma afirmación (sujeto, atributo, valor y fuente): no se inserta dos veces.'];
+        }
+        if ($sujetoId === null) {
+            $sujetoId = $nuevo();
         }
 
+        $this->pdo->prepare(
+            'INSERT INTO afirmacion (linaje_id, version, es_historico, sujeto_tipo, sujeto_id, atributo, valor, idioma_valor, traduccion_es,
+                                     texto_literal, fuente_id, estado_evidencia, estado_vigencia)
+             VALUES (UUID(), 1, 0, :tipo, :id, :atributo, :valor, :idioma, :traduccion, :literal, :fuente, :estado, :vigencia)'
+        )->execute([
+            'tipo' => $sujetoTipo, 'id' => $sujetoId, 'atributo' => $p['atributo'], 'valor' => $p['valor'],
+            'idioma' => $p['idioma'], 'traduccion' => $p['traduccion_es'], 'literal' => $p['texto_literal'],
+            'fuente' => $fuente['id'], 'estado' => $estado, 'vigencia' => $vigencia,
+        ]);
         return ['estado' => $estado, 'vigencia' => $vigencia, 'sujeto' => $this->etiquetaSujeto($sujetoTipo, $sujetoId)];
     }
 

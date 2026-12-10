@@ -6,12 +6,16 @@ final class Conexion
 {
     public static function abrir(): PDO
     {
-        $archivo = dirname(__DIR__) . '/app/config.php';
+        $externo = getenv('PREVERIX_DB_CONFIG');
+        $archivo = $externo ?: dirname(__DIR__) . '/app/config.php';
         if (!is_file($archivo)) {
             throw new RuntimeException('Falta la configuración local de MySQL.');
         }
 
         $config = require $archivo;
+        if ($externo && strcasecmp(trim($config['user']), 'root') === 0) {
+            throw new RuntimeException('El despliegue requiere una cuenta de aplicación.');
+        }
         $dsn = sprintf(
             'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
             $config['host'],

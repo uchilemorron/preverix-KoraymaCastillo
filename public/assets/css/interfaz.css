@@ -1,0 +1,190 @@
+/* Estilos de pantalla. El reporte conserva su plantilla de impresión. */
+body, body.pv {
+    --ancho: 1280px;
+    --sombra: 0 2px 8px #142e5010;
+    padding-top: 0;
+    background: #f3f6fa;
+}
+.cabecera, .pv .cabecera {
+    position: relative;
+    height: auto;
+    padding: .85rem 0;
+    border-bottom: 2px solid #e69550;
+    background: #102b47;
+    box-shadow: none;
+}
+.cabecera .cabecera-contenido {
+    flex-direction: row;
+    align-items: center;
+    gap: .75rem;
+}
+.marca { flex: none; }
+.cabecera .pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: auto;
+    padding: 0;
+    gap: .15rem;
+    border: 0;
+    background: transparent;
+}
+.cabecera .pestanas a {
+    display: block;
+    padding: .65rem .5rem;
+    font-size: .875rem;
+    color: #e2edf8;
+}
+.cabecera .pestanas a[aria-current="page"] {
+    background: #ffcd91;
+    color: #142c44;
+    box-shadow: none;
+}
+.menu-movil { display: none; }
+.contenedor, .pv .contenedor { padding-top: 1.6rem; }
+.encabezado-pagina, .pv .encabezado-pagina {
+    border-radius: 1rem;
+    margin-bottom: 1.5rem;
+    padding: clamp(1.35rem, 3vw, 2.45rem);
+    box-shadow: var(--sombra);
+}
+body:not(.pv) .encabezado-pagina {
+    background: linear-gradient(90deg,#103454 0%,#103454 38%,transparent 78%),
+                #103454 url('../andes.svg') right bottom / auto 100% no-repeat;
+}
+body:not(.pv) .encabezado-pagina::before,
+body:not(.pv) .encabezado-pagina::after { display: none; }
+.encabezado-pagina h1, .pv .encabezado-pagina h1 {
+    font-size: clamp(1.8rem,3vw,2.55rem);
+    margin: 0;
+    max-width: 65%;
+}
+.encabezado-pagina p { max-width: min(56ch,58%); }
+.portada-etiqueta, .pv .pv-kicker {
+    display: block;
+    margin-bottom: .7rem;
+    color: #ffcd91;
+    text-transform: uppercase;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+}
+.portada-enlaces { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
+.portada-enlaces a {
+    padding: .67rem 1rem;
+    border: 1px solid #a6c4dc;
+    border-radius: .55rem;
+    background: #123553;
+    color: white;
+    font-weight: 650;
+    text-decoration: none;
+}
+.portada-enlaces a:first-child { background: #ffcd91; color: #102b47; border-color: #ffcd91; }
+.portada-enlaces span { margin-left: .6rem; }
+.portada-enlaces a:hover, .atajos a:hover { text-decoration: underline; }
+.titulo-resumen { font-size: 1.25rem; margin: 1.7rem 0 1rem; color: #163552; }
+.resumen-inicio { gap: .85rem; }
+.resumen-inicio .indicador {
+    padding: 1.1rem;
+    border: 1px solid var(--borde);
+    border-radius: .8rem;
+    box-shadow: var(--sombra);
+    transform: none;
+}
+.resumen-inicio dt {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    letter-spacing: normal;
+    text-transform: none;
+    font-size: .94rem;
+    font-weight: 600;
+    color: #445c72;
+}
+.resumen-inicio dd { font-size: 2rem; color: #102e4c; margin-top: .65rem; }
+.resumen-inicio svg, .atajos svg {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    padding: .36rem;
+    border-radius: .55rem;
+    background: #e6f3f5;
+    color: #086775;
+}
+.resumen-inicio .indicador:nth-child(3n+1) svg { color: #24559a; background: #e9f1ff; }
+.resumen-inicio .indicador:last-child svg { color: #944319; background: #fff0df; }
+.atajos { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 1.6rem; }
+.atajos a {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: 1rem 0;
+    border-top: 2px solid #cbdbe8;
+    font-weight: 700;
+    text-decoration: none;
+    color: #075e75;
+}
+.atajos small { display: block; color: #455d74; font-size: .9rem; font-weight: 400; }
+@media (max-width: 1240px) {
+    .cabecera .cabecera-contenido { justify-content: space-between; position: relative; }
+    .cabecera-contenido > .pestanas { display: none; }
+    .menu-movil { display: block; }
+    .menu-movil summary {
+        color: white;
+        background: #173e60;
+        border: 1px solid #88a3ba;
+        border-radius: .5rem;
+        padding: .6rem .95rem;
+        cursor: pointer;
+        font-weight: 650;
+    }
+    .menu-movil .pestanas {
+        position: absolute;
+        top: calc(100% + .55rem);
+        right: 0;
+        width: min(100%,30rem);
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        padding: .65rem;
+        background: #102b47;
+        box-shadow: var(--sombra-alta);
+    }
+    .menu-movil .pestanas a { text-align: left; white-space: normal; }
+    .resumen-inicio { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
+@media (max-width: 960px) {
+    .resumen-inicio { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .atajos { grid-template-columns: 1fr; gap: 0; }
+    .encabezado-pagina:has(.portada-enlaces) {
+        background-position: center, right -180px bottom;
+    }
+}
+@media (max-width: 680px) {
+    .tabla-rechazos, .tabla-rechazos tbody, .tabla-rechazos tr, .tabla-rechazos td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+    .tabla-rechazos thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .tabla-rechazos tr + tr { border-top: 3px solid var(--borde-fuerte); }
+    .tabla-rechazos td::before { display: block; font-weight: 700; margin-bottom: .25rem; }
+    .tabla-rechazos td:nth-child(1)::before { content: "Entidad"; }
+    .tabla-rechazos td:nth-child(2)::before { content: "Motivo"; }
+    .tabla-rechazos td:nth-child(3)::before { content: "Datos intentados"; }
+    .tabla-rechazos td:nth-child(4)::before { content: "Origen"; }
+    .tabla-rechazos td:nth-child(5)::before { content: "Fecha"; }
+    .contenedor, .pv .contenedor { padding-top: 1rem; }
+    .encabezado-pagina h1, .pv .encabezado-pagina h1,
+    .encabezado-pagina p, .pv .encabezado-pagina .pv-sub { max-width: none; }
+    body:not(.pv) .encabezado-pagina { background: #103454; }
+    body:not(.pv) .encabezado-pagina:has(.portada-enlaces) {
+        padding-bottom: 7.2rem;
+        background: linear-gradient(#103454 calc(100% - 7rem),transparent calc(100% - 4rem)),
+                    #103454 url('../andes.svg') right bottom / auto 7rem no-repeat;
+    }
+    .pv .encabezado-pagina { padding-bottom: 7.2rem; }
+    .portada-enlaces a { width: 100%; text-align: center; }
+    .resumen-inicio { gap: .6rem; }
+    .resumen-inicio .indicador { padding: .8rem; }
+    .resumen-inicio dt { flex-direction: column; align-items: flex-start; overflow-wrap: anywhere; }
+}

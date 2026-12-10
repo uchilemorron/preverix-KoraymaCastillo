@@ -774,3 +774,13 @@ Cobertura de invariantes por elemento de diseño: INV-1 (Property 1, `ValidadorA
 | E27 · A2 | Una evidencia DEMO confirmada se registra en la primera celda con vacío; si no existe cargo simulado, se crea un cargo DEMO de prueba. Ambos botones usan transacciones que se revierten después de calcular el resultado. No atribuye datos a fuentes reales. | `AuditorDia5::pruebaA2`. La simulación no es cobertura real. |
 | E28 · Reinstalación | Se añaden los DROP de objetos Día 5 a las mismas líneas 6 y 8 de `schema.sql`, sin desplazar las referencias del Día 3; la migración Día 5 se importa al final. | `database/schema.sql`, `database/dia5.sql`. |
 | E29 · Pruebas e impresión | A2 revierte también la confirmación individual. El reporte agrupa vacíos al imprimir y mantiene el detalle en pantalla. La prueba de aceptación usa tablas temporales y el ejemplo se identifica como DEMO. | Evita alterar la base o atribuir al equipo una aprobación de prueba. |
+
+## Enmiendas del Día 6
+
+| Cambio | Decisión y comprobación |
+|---|---|
+| E30 · Identidades simuladas | El alcance del Documento 3 §3.3 restringe el PMV a personas simuladas. El esquema y la migración [dia6.sql](../../../database/dia6.sql) exigen un código DEMO y un nombre marcado. El extractor comprueba que el nombre figure en la fuente simulada. |
+| E31 · Procedencia | P4 sigue la cadena de republicaciones hasta el origen. Un ciclo no cuenta como respaldo independiente. Una fuente oficial simulada solo puede respaldar una confirmación simulada. |
+| E32 · Instrucciones | El contrato de salida del proveedor conserva las dos listas. Después de validar la respuesta, PHP puede completar las instrucciones detectadas. Solo entonces añade al registro interno la lista original en `instrucciones_modelo`. |
+| E33 · Repetición | El extractor bloquea la fila de la fuente durante el guardado y registra en una transacción las altas, los descartes y el resultado. Si ya se procesó el mismo texto normalizado de la misma fuente, VR-7 evita nuevas altas. Una ejecución fallida puede repetirse. |
+| E34 · Demostración | La [bitácora](../../../docs/bitacora-dia6.md) y la [revisión de seguridad](../../../docs/seguridad.md) distinguen la base DEMO del expediente de trabajo. La conexión y el proveedor admiten configuración externa. La instancia con `PREVERIX_PUBLICO=1` bloquea la API local de n8n. |

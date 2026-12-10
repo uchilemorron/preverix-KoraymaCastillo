@@ -1,5 +1,7 @@
 # PREVERIX · Bitácora del Día 3
 
+Esta bitácora conserva las instrucciones y decisiones de esa jornada. Las referencias a tareas en curso dentro de las transcripciones corresponden a ese momento. El [acta de aceptación](acta-aceptacion.md) recoge el resultado final.
+
 - **Alumna** Castillo Canales Korayma Anais
 - **Fecha** 2026-12-07
 - **Repositorio** [uchilemorron/preverix-KoraymaCastillo](https://github.com/uchilemorron/preverix-KoraymaCastillo)

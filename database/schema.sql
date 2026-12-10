@@ -1,5 +1,5 @@
 SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'; -- E7
-CREATE DATABASE IF NOT EXISTS preverix CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE IF NOT EXISTS preverix CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE preverix;
 SET NAMES utf8mb4;
 -- E1: reinstalación del esquema. Estas sentencias eliminan los datos existentes.
@@ -28,7 +28,7 @@ CREATE TABLE organizacion (
     razon_social VARCHAR(200) NOT NULL,
     nombre_comercial VARCHAR(200) NOT NULL,
     dominio_oficial VARCHAR(253) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE organizacion_alias (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -36,7 +36,7 @@ CREATE TABLE organizacion_alias (
     alias VARCHAR(200) NOT NULL,
     idioma ENUM('es', 'en') NOT NULL, -- E6: alias en español e inglés.
     CONSTRAINT fk_alias_organizacion FOREIGN KEY (organizacion_id) REFERENCES organizacion (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE sede (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -44,7 +44,7 @@ CREATE TABLE sede (
     nombre VARCHAR(200) NOT NULL,
     tipo ENUM('corporativo', 'operaciones') NOT NULL, -- R-11: clasificación documentada de sede.
     CONSTRAINT fk_sede_organizacion FOREIGN KEY (organizacion_id) REFERENCES organizacion (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE expediente (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -66,7 +66,7 @@ CREATE TABLE expediente (
     UNIQUE KEY uq_expediente_organizacion (organizacion_id), -- R-09: máximo un expediente por cliente.
     CONSTRAINT fk_expediente_organizacion FOREIGN KEY (organizacion_id) REFERENCES organizacion (id),
     CONSTRAINT ck_expediente_obligatorios CHECK (CHAR_LENGTH(TRIM(pais)) > 0 AND CHAR_LENGTH(TRIM(oferta)) > 0 AND CHAR_LENGTH(TRIM(objetivo)) > 0) -- E3 / R-09: P1 no admite país, oferta ni objetivo vacíos.
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE cargo (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -87,7 +87,7 @@ CREATE TABLE cargo (
     ), -- INV-8 / E4: prefijo obligatorio para cargos simulados.
     CONSTRAINT fk_cargo_organizacion FOREIGN KEY (organizacion_id) REFERENCES organizacion (id),
     CONSTRAINT fk_cargo_sede FOREIGN KEY (sede_id) REFERENCES sede (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE fuente (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -119,7 +119,7 @@ CREATE TABLE fuente (
         AND CHAR_LENGTH(TRIM(seccion)) > 0 AND CHAR_LENGTH(texto_fuente) BETWEEN 1 AND 10000
     ), -- R-13: metadatos obligatorios y límite del texto.
     CONSTRAINT fk_fuente_origen FOREIGN KEY (fuente_origen_id) REFERENCES fuente (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- INV-3 / INV-8: la persona carece de cargo y de columnas de contacto.
 CREATE TABLE persona (
@@ -129,13 +129,18 @@ CREATE TABLE persona (
     es_simulada TINYINT NOT NULL,
     fuente_nombre_id BIGINT UNSIGNED NULL,
     UNIQUE KEY uq_persona_codigo (codigo), -- INV-8.
+    -- El PMV solo admite identidades expresamente simuladas (D0 R-07, Día 3 §3.3).
+    CONSTRAINT ck_persona_demo_pmv CHECK (
+        es_simulada = 1 AND codigo LIKE 'DEMO-_%'
+        AND LOWER(TRIM(nombre)) REGEXP '^(persona demo |demo[ -])[[:alnum:]]'
+    ),
     CONSTRAINT ck_persona_procedencia CHECK (
         (es_simulada = 1 AND codigo LIKE 'DEMO-%')
         OR (es_simulada = 0 AND fuente_nombre_id IS NOT NULL)
     ), -- INV-8: DEMO para simuladas y fuente obligatoria para reales.
-    -- INV-8: la FK exige existencia y ValidadorPersona comprueba el carácter oficial de la fuente.
+    -- La referencia se conserva por compatibilidad con el modelo de procedencia.
     CONSTRAINT fk_persona_fuente_nombre FOREIGN KEY (fuente_nombre_id) REFERENCES fuente (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE vinculo (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -147,7 +152,7 @@ CREATE TABLE vinculo (
     CONSTRAINT fk_vinculo_persona FOREIGN KEY (persona_id) REFERENCES persona (id), -- INV-3.
     CONSTRAINT fk_vinculo_organizacion FOREIGN KEY (organizacion_id) REFERENCES organizacion (id), -- INV-3.
     CONSTRAINT fk_vinculo_cargo FOREIGN KEY (cargo_id) REFERENCES cargo (id) -- INV-3.
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE afirmacion (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -180,7 +185,7 @@ CREATE TABLE afirmacion (
     CONSTRAINT ck_afirmacion_estado_vigencia CHECK (estado_vigencia <> ''), -- INV-5 / E8.
     CONSTRAINT fk_afirmacion_fuente FOREIGN KEY (fuente_id) REFERENCES fuente (id) ON DELETE RESTRICT, -- INV-1.
     CONSTRAINT fk_afirmacion_anterior FOREIGN KEY (afirmacion_anterior_id) REFERENCES afirmacion (id) -- INV-6.
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE afirmacion_respaldo (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -189,7 +194,7 @@ CREATE TABLE afirmacion_respaldo (
     UNIQUE KEY uq_afirmacion_respaldo (afirmacion_id, fuente_id), -- R-05: una fila por fuente de respaldo.
     CONSTRAINT fk_respaldo_afirmacion FOREIGN KEY (afirmacion_id) REFERENCES afirmacion (id),
     CONSTRAINT fk_respaldo_fuente FOREIGN KEY (fuente_id) REFERENCES fuente (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE registro_rechazo (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -199,7 +204,7 @@ CREATE TABLE registro_rechazo (
     origen VARCHAR(20) NOT NULL,
     creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT ck_rechazo_origen CHECK (origen IN ('formulario', 'extractor')) -- INV-1 / R-01.
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE extraccion (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -210,7 +215,7 @@ CREATE TABLE extraccion (
     intentos TINYINT UNSIGNED NOT NULL DEFAULT 0,
     CONSTRAINT ck_extraccion_intentos CHECK (intentos <= 3), -- R-17: límite de intentos.
     CONSTRAINT fk_extraccion_fuente FOREIGN KEY (fuente_id) REFERENCES fuente (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE celda_matriz (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -222,7 +227,7 @@ CREATE TABLE celda_matriz (
     estado_investigacion ENUM('sin_iniciar', 'en_curso', 'con_evidencia', 'vacio') NOT NULL DEFAULT 'sin_iniciar', -- R-18.
     UNIQUE KEY uq_celda_familia_nivel (familia_funcional, nivel), -- E6: una celda por combinación.
     CONSTRAINT ck_celda_aplica CHECK (aplica IN (0, 1)) -- R-08.
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE busqueda_celda (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -236,14 +241,14 @@ CREATE TABLE busqueda_celda (
     CONSTRAINT ck_busqueda_revision CHECK (revision >= 1), -- R-18.
     CONSTRAINT ck_busqueda_fuentes_primera_revision CHECK (revision <> 1 OR fuentes_oficiales <= 3), -- R-18.2.
     CONSTRAINT fk_busqueda_celda FOREIGN KEY (celda_matriz_id) REFERENCES celda_matriz (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE auditoria (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     limitaciones TEXT NOT NULL,
     CONSTRAINT ck_auditoria_limitaciones CHECK (CHAR_LENGTH(TRIM(limitaciones)) > 0) -- R-19.
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE vacio (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -253,7 +258,7 @@ CREATE TABLE vacio (
     tarea_correctiva VARCHAR(500) NOT NULL, -- R-19: tarea asociada al vacío.
     CONSTRAINT fk_vacio_auditoria FOREIGN KEY (auditoria_id) REFERENCES auditoria (id),
     CONSTRAINT fk_vacio_celda FOREIGN KEY (celda_matriz_id) REFERENCES celda_matriz (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE accion (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -275,7 +280,7 @@ CREATE TABLE accion (
         AND CHAR_LENGTH(TRIM(responsable)) > 0
     ), -- R-21.1: campos obligatorios de la acción.
     CONSTRAINT fk_accion_cargo FOREIGN KEY (cargo_id) REFERENCES cargo (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE accion_evidencia (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -284,7 +289,7 @@ CREATE TABLE accion_evidencia (
     UNIQUE KEY uq_accion_evidencia (accion_id, afirmacion_id), -- R-21.1 / E6: evidencia vinculada sin duplicados.
     CONSTRAINT fk_evidencia_accion FOREIGN KEY (accion_id) REFERENCES accion (id),
     CONSTRAINT fk_evidencia_afirmacion FOREIGN KEY (afirmacion_id) REFERENCES afirmacion (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DELIMITER $$
 
