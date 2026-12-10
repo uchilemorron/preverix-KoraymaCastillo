@@ -2,7 +2,7 @@
 
 **Korayma Anais Castillo Canales · Ruta B · 9 de diciembre de 2026**
 
-La revisión contrasta el PMV local con el [D0, secciones C y E](D0.pdf) y las [ocho invariantes](../.kiro/steering/reglas-preverix.md). Los ocho requisitos tienen evidencia en el entorno local después de corregir el requisito 07. La [demostración pública](despliegue.md) funciona en incógnito. La evaluación local de los disparadores no se extiende a InfinityFree.
+La revisión contrasta el PMV local con el [D0, secciones C y E](D0.pdf) y las [ocho invariantes](../.kiro/steering/reglas-preverix.md). Los ocho requisitos tienen evidencia en el entorno local después de corregir el requisito 07. Se comprobó el acceso a la [demostración pública](despliegue.md) en incógnito y la carga del panel con datos DEMO desde otra computadora. La evaluación local de los disparadores no se extiende a InfinityFree.
 
 ## 1. Componentes del PMV
 

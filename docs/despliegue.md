@@ -22,7 +22,7 @@ El paquete se extrajo en el alojamiento y se comprobó el bloqueo HTTP 403 del d
 
 Se abrió la portada por HTTPS en incógnito y se consultaron el directorio, una ficha y el mapa. La extracción 1 de DEMO-F-A con Groq aceptó tres afirmaciones y descartó dos. Se validó e importó el [plan del Día 5](plan-r01-copilot.json). El [reporte en línea](https://preverix-castillo.infinityfreeapp.com/?r=reporte) mostró el plan 1. El [PDF exportado](reporte-r01-publico.pdf) contiene el mapa, ocho vacíos y seis pasos en una página.
 
-La comprobación de acceso se hizo en una ventana de incógnito de la misma computadora. Esta evidencia no acredita el acceso desde un segundo equipo.
+También se abrió la dirección pública desde una segunda computadora. El panel mostró una organización, un expediente, 12 cargos, 10 personas, 10 vínculos, 14 fuentes, 28 afirmaciones, 9 celdas, 12 acciones y ningún rechazo. Estos conteos corresponden al momento de la comprobación y pueden variar con el uso de la demostración.
 
 ## Comparación de las protecciones de MySQL
 

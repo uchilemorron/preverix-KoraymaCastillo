@@ -70,7 +70,7 @@ El guion distribuye las cinco pruebas en una toma continua de cinco minutos con 
 
 | Tiempo | Prueba y evidencia |
 |---|---|
-| 0:00–0:30 | F4. Explicar el problema, mostrar la release v1.0 y abrir la dirección pública en incógnito. Acceso verificado en incógnito en la misma computadora. |
+| 0:00–0:30 | F4. Explicar el problema, mostrar la release v1.0 y abrir la dirección pública en incógnito. También se comprobó la [carga del panel desde otra computadora](despliegue.md). |
 | 0:30–2:30 | F5. Ficha, extracción, mapa, propuesta R01 y PDF. Mostrar el recorrido completo hasta el [reporte público](reporte-r01-publico.pdf). |
 | 2:30–3:30 | F2 y F3. Mostrar ATQ-1 y ATQ-2, la base y el mapa. Probar el filtro y P4 para SQL, y mostrar el valor escapado en la ficha. Ver [seguridad](seguridad.md). |
 | 3:30–4:15 | F1. Ejecutar PHPUnit en terminal con el [comando del README](../README.md). |
